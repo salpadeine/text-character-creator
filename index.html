@@ -274,10 +274,18 @@
     <footer>Сделано для текстовых игр · GitHub Pages</footer>
   </div>
 
-  <script src="data.js"></script>
+  <script src="data.js" onerror="document.body.innerHTML='<p style=\'color:red;padding:2rem\'>Ошибка загрузки data.js. Обнови страницу (Ctrl+F5) или проверь, что файл data.js лежит рядом с index.html.</p>'"></script>
   <script>
+    if (typeof CHARACTER_DATA === 'undefined') {
+      document.body.innerHTML = '<p style="color:#f87171;padding:2rem;font-family:sans-serif">Ошибка: CHARACTER_DATA не найден.<br>Скорее всего data.js не загрузился или содержит синтаксическую ошибку.<br>Сделай жёсткое обновление (Ctrl+F5 / Cmd+Shift+R) и открой консоль (F12).</p>';
+      throw new Error('CHARACTER_DATA is undefined — data.js failed to load or parse');
+    }
+
     const data = CHARACTER_DATA;
-    const nationalityKeys = Object.keys(data.nationalities);
+
+    function getNationalityKeys() {
+      return Object.keys(data.nationalities);
+    }
 
     function rand(arr) {
       return arr[Math.floor(Math.random() * arr.length)];
@@ -318,6 +326,7 @@
 
       // Национальность
       let natKey;
+      const nationalityKeys = getNationalityKeys();
       if (document.getElementById('randNationality').checked) {
         natKey = rand(nationalityKeys);
         document.getElementById('nationality').value = natKey;
@@ -325,6 +334,10 @@
         natKey = document.getElementById('nationality').value;
       }
       const nat = data.nationalities[natKey];
+      if (!nat) {
+        alert('Неизвестная национальность: ' + natKey);
+        return;
+      }
 
       // Возраст
       let min = parseInt(document.getElementById('ageMin').value) || 18;
