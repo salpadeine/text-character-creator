@@ -363,9 +363,19 @@
       const firstName = rand(namePool.names);
       const lastName = rand(namePool.surnames);
 
-      // Физические параметры
-      const hRange = data.height[gender];
-      const height = randInt(hRange[0], hRange[1]);
+      // Физические параметры (рост чуть скорректирован по национальности)
+      let hMin = data.height[gender][0];
+      let hMax = data.height[gender][1];
+      if (natKey === "japanese") {
+        // Японцы в среднем ниже
+        hMin = gender === "male" ? 160 : 148;
+        hMax = gender === "male" ? 185 : 172;
+      } else if (natKey === "american") {
+        // Американцы чуть выше среднего
+        hMin = gender === "male" ? 168 : 155;
+        hMax = gender === "male" ? 200 : 185;
+      }
+      const height = randInt(hMin, hMax);
       const body = rand(data.body[gender]);
 
       // Вес зависит от роста и типа телосложения, чтобы не было явных противоречий
@@ -396,8 +406,10 @@
       weightMax = Math.min(absMax, Math.max(weightMin + 3, weightMax));
       const weight = randInt(weightMin, weightMax);
 
-      const eyes = rand(data.eyes);
-      const hairColor = rand(data.hairColor);
+      // Внешность зависит от национальности (японцы почти не бывают блондинами с голубыми глазами и т.д.)
+      const look = data.appearance[natKey] || data.appearance.russian;
+      const eyes = rand(look.eyes);
+      const hairColor = rand(look.hairColor);
       const hairStyle = rand(data.hairStyle[gender]);
 
       const clothing = rand(data.clothing[gender]);
