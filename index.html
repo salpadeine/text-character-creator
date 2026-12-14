@@ -157,6 +157,30 @@
       transition: opacity 0.2s;
     }
     .copied.show { opacity: 1; }
+
+    .portrait-box {
+      margin-top: 1.5rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid var(--border);
+    }
+    .portrait-box h3 {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      margin-bottom: 0.5rem;
+    }
+    .portrait-note { color: var(--muted); font-size: 0.85rem; margin-bottom: 0.8rem; }
+    .portrait-image {
+      display: block;
+      width: 100%;
+      max-width: 520px;
+      margin-top: 1rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+    .portrait-status { color: var(--muted); font-size: 0.9rem; margin-top: 0.6rem; }
+    .portrait-download { display: inline-block; margin-top: 0.7rem; color: var(--text); }
     footer {
       margin-top: 3rem;
       text-align: center;
@@ -269,6 +293,15 @@
         <button class="btn-secondary" onclick="copyCharacter('ru')">Скопировать (RU)</button>
         <button class="btn-secondary" onclick="copyCharacter('en')">Copy (EN)</button>
         <span class="copied" id="copied">Скопировано</span>
+      </div>
+
+      <div class="portrait-box">
+        <h3>Фотография персонажа</h3>
+        <p class="portrait-note">Создать реалистичный портрет на основе внешности и одежды из анкеты.</p>
+        <button type="button" id="generatePortraitBtn" onclick="generatePortrait()">Сгенерировать фото</button>
+        <p class="portrait-status" id="portraitStatus" role="status" aria-live="polite"></p>
+        <img id="portraitImage" class="portrait-image" alt="Сгенерированный портрет персонажа" hidden>
+        <a id="portraitDownload" class="portrait-download" download="character-portrait.jpg" hidden>Скачать изображение</a>
       </div>
     </div>
 
@@ -964,6 +997,78 @@
         el.classList.add("show");
         setTimeout(() => el.classList.remove("show"), 2000);
       });
+    }
+
+
+    // Адрес Cloudflare Worker. Заменить после публикации Worker.
+    const IMAGE_WORKER_URL = "https://YOUR-WORKER-NAME.YOUR-SUBDOMAIN.workers.dev";
+
+    async function generatePortrait() {
+      if (!lastChar) {
+        alert("Сначала сгенерируй персонажа.");
+        return;
+      }
+
+      if (IMAGE_WORKER_URL.includes("YOUR-WORKER-NAME")) {
+        alert("Сначала нужно указать адрес опубликованного Cloudflare Worker в index.html.");
+        return;
+      }
+
+      const button = document.getElementById("generatePortraitBtn");
+      const status = document.getElementById("portraitStatus");
+      const image = document.getElementById("portraitImage");
+      const download = document.getElementById("portraitDownload");
+
+      const c = lastChar;
+      const gender = c.gender === "male" ? "man" : "woman";
+      const nationality = EN.nat[c.natKey][c.gender];
+      const body = t(EN.body, c.body);
+      const eyes = t(EN.eyes, c.eyes);
+      const hairColor = t(EN.hairColor, c.hairColor);
+      const hairStyle = t(EN.hairStyle, c.hairStyle);
+      const clothing = t(EN.clothing, c.clothing);
+
+      const prompt = [
+        `Photorealistic portrait photograph of a ${c.age}-year-old ${nationality} ${gender}.`,
+        `Physical appearance: ${body} build, ${eyes} eyes, ${hairColor} hair, hairstyle: ${hairStyle}.`,
+        `Clothing: ${clothing}.`,
+        "Natural human facial anatomy, realistic skin texture with subtle pores and imperfections, lifelike eyes, detailed hair.",
+        "Head and shoulders portrait, looking toward the camera, relaxed natural expression, soft natural photographic lighting, realistic colors, high-end editorial photography.",
+        "The person must look like an ordinary real human being, not a 3D render, illustration, painting, anime character or beauty-filtered model."
+      ].join(" ");
+
+      button.disabled = true;
+      button.textContent = "Генерирую…";
+      status.textContent = "Отправляем описание в Cloudflare AI. Обычно это занимает некоторое время.";
+      image.hidden = true;
+      download.hidden = true;
+
+      try {
+        const response = await fetch(IMAGE_WORKER_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ prompt })
+        });
+
+        const payload = await response.json().catch(() => ({}));
+        if (!response.ok) {
+          throw new Error(payload.error || `Ошибка сервера (${response.status})`);
+        }
+        if (!payload.dataURI) {
+          throw new Error("Сервер не вернул изображение.");
+        }
+
+        image.src = payload.dataURI;
+        image.hidden = false;
+        download.href = payload.dataURI;
+        download.hidden = false;
+        status.textContent = "Готово!";
+      } catch (error) {
+        status.textContent = `Не удалось создать фото: ${error.message}`;
+      } finally {
+        button.disabled = false;
+        button.textContent = "Сгенерировать фото";
+      }
     }
 
     // Первый персонаж при загрузке
