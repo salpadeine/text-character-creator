@@ -1,7 +1,7 @@
 const CHARACTER_DATA = {
   nationalities: {
     russian: {
-      label: "русский / русская",
+      label: { male: "русский", female: "русская" },
       male: {
         names: [
           "Артём","Максим","Иван","Дмитрий","Александр","Кирилл","Никита","Андрей","Егор","Тимофей",
@@ -48,7 +48,7 @@ const CHARACTER_DATA = {
     },
 
     ukrainian: {
-      label: "украинец / украинка",
+      label: { male: "украинец", female: "украинка" },
       male: {
         names: [
           "Олександр","Дмитро","Андрій","Сергій","Володимир","Іван","Максим","Михайло","Тарас","Богдан",
@@ -80,7 +80,7 @@ const CHARACTER_DATA = {
     },
 
     american: {
-      label: "американец / американка",
+      label: { male: "американец", female: "американка" },
       male: {
         names: [
           "James","John","Robert","Michael","William","David","Richard","Joseph","Thomas","Charles",
@@ -116,7 +116,7 @@ const CHARACTER_DATA = {
     },
 
     japanese: {
-      label: "японец / японка",
+      label: { male: "японец", female: "японка" },
       male: {
         names: [
           "Hiroshi","Takeshi","Kenji","Yuki","Satoshi","Akira","Haruto","Riku","Sora","Ren",
@@ -148,7 +148,7 @@ const CHARACTER_DATA = {
     },
 
     french: {
-      label: "француз / француженка",
+      label: { male: "француз", female: "француженка" },
       male: {
         names: [
           "Jean","Pierre","Michel","André","Philippe","Alain","Bernard","Christophe","Patrick","Nicolas",
@@ -182,7 +182,7 @@ const CHARACTER_DATA = {
 
   eyes: [
     "карие","тёмно-карие","светло-карие","голубые","серо-голубые","серые","зелёные","серо-зелёные",
-    "янтарные","ореховые","чёрные","синие","васильковые","стальные","зелёно-карие","с золотистыми прожилками"
+    "ореховые","чёрные","синие"
   ],
 
   hairColor: [

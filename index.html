@@ -182,11 +182,11 @@
         <div class="field">
           <label>Национальность</label>
           <select id="nationality">
-            <option value="russian">Русский / русская</option>
-            <option value="ukrainian">Украинец / украинка</option>
-            <option value="american">Американец / американка</option>
-            <option value="japanese">Японец / японка</option>
-            <option value="french">Француз / француженка</option>
+            <option value="russian">Русский</option>
+            <option value="ukrainian">Украинец</option>
+            <option value="american">Американец</option>
+            <option value="japanese">Японец</option>
+            <option value="french">Француз</option>
           </select>
         </div>
       </div>
@@ -374,22 +374,24 @@
 
       const clothing = rand(data.clothing[gender]);
 
-      // Черты с учётом рода
-      const traitPairs = pick(data.traits, randInt(3, 5));
+      // Черты с учётом рода (1–3)
+      const traitPairs = pick(data.traits, randInt(1, 3));
       const traits = traitPairs.map(pair => gender === 'male' ? pair[0] : pair[1]);
 
-      const qualities = pick(data.qualities, randInt(3, 5));
+      // Личные качества (1–3)
+      const qualities = pick(data.qualities, randInt(1, 3));
 
       // Работа с учётом рода
       const jobPair = rand(data.jobs);
       const job = gender === 'male' ? jobPair[0] : jobPair[1];
 
-      const interests = pick(data.interests, randInt(3, 5));
+      // Интересы (2–4)
+      const interests = pick(data.interests, randInt(2, 4));
       const facts = pick(data.facts, randInt(2, 4));
 
       // Отображение
       const genderLabel = gender === 'male' ? 'мужчина' : 'женщина';
-      const natLabel = nat.label;
+      const natLabel = nat.label[gender];
 
       document.getElementById('fullName').textContent = `${firstName} ${lastName}`;
       document.getElementById('meta').textContent = `${age} лет · ${genderLabel} · ${natLabel}`;
