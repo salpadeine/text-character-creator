@@ -297,7 +297,28 @@
 
       <div class="portrait-box">
         <h3>Фотография персонажа</h3>
-        <p class="portrait-note">Создать реалистичный портрет на основе внешности и одежды из анкеты.</p>
+        <p class="portrait-note">Создать реалистичную фотографию персонажа на основе анкеты.</p>
+        <div class="row">
+          <div class="field">
+            <label for="portraitPose">Поза</label>
+            <select id="portraitPose">
+              <option value="standing" selected>Стоя</option>
+              <option value="sitting">Сидя</option>
+              <option value="lying">Лёжа</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="portraitBackground">Фон</label>
+            <select id="portraitBackground">
+              <option value="dark" selected>Тёмный</option>
+              <option value="home">Дом</option>
+              <option value="office">Офис</option>
+              <option value="cafe">Кафе или бар</option>
+              <option value="street">Улица</option>
+              <option value="studio">Студия</option>
+            </select>
+          </div>
+        </div>
         <div class="buttons">
           <button type="button" id="generatePortraitBtn" onclick="generatePortrait()">Сгенерировать фото</button>
           <button type="button" class="btn-secondary" id="copyPortraitPromptBtn" onclick="copyPortraitPrompt()">Скопировать промт</button>
@@ -1017,6 +1038,22 @@
       const hairColor = t(EN.hairColor, c.hairColor);
       const hairStyle = t(EN.hairStyle, c.hairStyle);
       const clothing = t(EN.clothing, c.clothing);
+      const pose = document.getElementById("portraitPose").value;
+      const background = document.getElementById("portraitBackground").value;
+
+      const poseDescriptions = {
+        standing: "The person is standing in a relaxed, natural everyday pose, facing the camera.",
+        sitting: "The person is sitting comfortably on a chair, with a relaxed natural posture, facing the camera.",
+        lying: "The person is reclining comfortably on a sofa in a casual, fully clothed, non-suggestive pose, facing generally toward the camera."
+      };
+      const backgroundDescriptions = {
+        dark: "a simple dark charcoal photographic backdrop, clean and unobtrusive",
+        home: "a believable lived-in home interior with subtle everyday details",
+        office: "a realistic modern office interior with desks and soft background detail",
+        cafe: "a cozy cafe or bar interior with warm practical lighting and softly blurred details",
+        street: "an ordinary city street with realistic urban surroundings",
+        studio: "a professional photography studio with a simple neutral backdrop and controlled soft lighting"
+      };
 
       // Случайный тип внешности: избегаем постоянного глянцевого модельного лица.
       const faceProfiles = [
@@ -1033,10 +1070,10 @@
 
       return [
         `A realistic candid photograph of a ${c.age}-year-old ${nationality} ${gender}.`,
-        `Face and appearance: ${faceProfile}. ${body} build, ${eyes} eyes, ${hairColor} hair, hairstyle: ${hairStyle}.`,
+        `Face and appearance: ${faceProfile}. Natural everyday body proportions, ${eyes} eyes, ${hairColor} hair, hairstyle: ${hairStyle}.`,
         `Clothing: ${clothing}.`,
         "Authentic human appearance, natural facial proportions, realistic skin texture, visible pores, subtle blemishes and fine details. The person looks like an individual encountered in everyday life, with a distinctive face rather than a standardized fashion-model appearance.",
-        "Three-quarter-length environmental portrait, framed from the knees up. Show the head, shoulders, arms, torso, waist, hips and thighs down to the knees. The person is standing naturally and looking toward the camera with a relaxed expression. Soft natural photographic lighting, realistic colors, documentary-style portrait photography."
+        `Three-quarter-length environmental photograph, framed to show the person from head to knees where the pose allows. ${poseDescriptions[pose]} The background is ${backgroundDescriptions[background]}. Keep the person fully clothed. Soft natural photographic lighting, realistic colors, documentary-style portrait photography.`
       ].join(" ");
     }
 
