@@ -22,7 +22,7 @@
       padding: 2rem 1rem;
       line-height: 1.5;
     }
-    .container { max-width: 720px; margin: 0 auto; }
+    .container { max-width: 760px; margin: 0 auto; }
     h1 {
       font-size: 1.8rem;
       font-weight: 600;
@@ -40,6 +40,7 @@
       gap: 1.2rem;
     }
     .row { display: flex; gap: 1rem; flex-wrap: wrap; align-items: end; }
+    .field { flex: 1; min-width: 140px; }
     label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 0.35rem; }
     select, input[type="number"] {
       background: #121218;
@@ -49,14 +50,39 @@
       border-radius: 8px;
       font-size: 1rem;
       width: 100%;
-      min-width: 120px;
     }
     select:focus, input:focus { outline: 2px solid var(--accent); border-color: transparent; }
+    .checkboxes {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem 1.5rem;
+      padding-top: 0.3rem;
+    }
+    .checkbox-label {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.9rem;
+      color: var(--text);
+      cursor: pointer;
+      user-select: none;
+    }
+    .checkbox-label input {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+    .buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+    }
     button {
       background: var(--accent);
       color: white;
       border: none;
-      padding: 0.7rem 1.6rem;
+      padding: 0.7rem 1.4rem;
       border-radius: 8px;
       font-size: 1rem;
       font-weight: 600;
@@ -69,9 +95,11 @@
       background: transparent;
       border: 1px solid var(--border);
       color: var(--text);
-      margin-left: 0.5rem;
     }
     .btn-secondary:hover { border-color: var(--accent); }
+    .btn-full {
+      background: #5b3fd4;
+    }
     .result {
       background: var(--card);
       border: 1px solid var(--border);
@@ -86,7 +114,7 @@
       font-weight: 600;
       margin-bottom: 0.25rem;
     }
-    .age-gender { color: var(--muted); margin-bottom: 1.5rem; }
+    .meta { color: var(--muted); margin-bottom: 1.5rem; font-size: 0.95rem; }
     .section { margin-bottom: 1.4rem; }
     .section h3 {
       font-size: 0.8rem;
@@ -120,54 +148,87 @@
       display: flex;
       gap: 0.5rem;
       flex-wrap: wrap;
+      align-items: center;
     }
+    .copied {
+      color: #4ade80;
+      font-size: 0.85rem;
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+    .copied.show { opacity: 1; }
     footer {
       margin-top: 3rem;
       text-align: center;
       color: var(--muted);
       font-size: 0.85rem;
     }
-    .copied {
-      color: #4ade80;
-      font-size: 0.85rem;
-      margin-left: 0.5rem;
-      opacity: 0;
-      transition: opacity 0.2s;
-    }
-    .copied.show { opacity: 1; }
   </style>
 </head>
 <body>
   <div class="container">
     <h1>Генератор персонажей</h1>
-    <p class="subtitle">Для текстовых игр. Укажи пол и возрастной диапазон.</p>
+    <p class="subtitle">Для текстовых игр. Можно задать параметры или полностью рандомизировать.</p>
 
     <div class="controls">
       <div class="row">
-        <div style="flex:1">
+        <div class="field">
           <label>Пол</label>
           <select id="gender">
             <option value="male">Мужской</option>
             <option value="female">Женский</option>
           </select>
         </div>
-        <div style="flex:1">
+        <div class="field">
+          <label>Национальность</label>
+          <select id="nationality">
+            <option value="russian">Русский / русская</option>
+            <option value="ukrainian">Украинец / украинка</option>
+            <option value="american">Американец / американка</option>
+            <option value="japanese">Японец / японка</option>
+            <option value="french">Француз / француженка</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="field">
           <label>Возраст от</label>
           <input type="number" id="ageMin" value="18" min="14" max="90">
         </div>
-        <div style="flex:1">
+        <div class="field">
           <label>до</label>
           <input type="number" id="ageMax" value="45" min="14" max="90">
         </div>
       </div>
+
       <div>
-        <button onclick="generate()">Сгенерировать персонажа</button>
+        <label style="margin-bottom: 0.5rem;">Рандомизация</label>
+        <div class="checkboxes">
+          <label class="checkbox-label">
+            <input type="checkbox" id="randGender">
+            Случайный пол
+          </label>
+          <label class="checkbox-label">
+            <input type="checkbox" id="randNationality">
+            Случайная национальность
+          </label>
+          <label class="checkbox-label">
+            <input type="checkbox" id="randAge">
+            Случайный возраст
+          </label>
+        </div>
+      </div>
+
+      <div class="buttons">
+        <button onclick="generate()">Сгенерировать</button>
+        <button class="btn-full" onclick="fullRandom()">Полный рандом</button>
       </div>
     </div>
 
     <div class="result" id="result">
       <div class="name" id="fullName"></div>
-      <div class="age-gender" id="ageGender"></div>
+      <div class="meta" id="meta"></div>
 
       <div class="section">
         <h3>Внешность</h3>
@@ -216,6 +277,7 @@
   <script src="data.js"></script>
   <script>
     const data = CHARACTER_DATA;
+    const nationalityKeys = Object.keys(data.nationalities);
 
     function rand(arr) {
       return arr[Math.floor(Math.random() * arr.length)];
@@ -237,37 +299,92 @@
 
     let lastCharacterText = "";
 
+    function fullRandom() {
+      document.getElementById('randGender').checked = true;
+      document.getElementById('randNationality').checked = true;
+      document.getElementById('randAge').checked = true;
+      generate();
+    }
+
     function generate() {
-      const gender = document.getElementById('gender').value;
+      // Пол
+      let gender;
+      if (document.getElementById('randGender').checked) {
+        gender = Math.random() < 0.5 ? 'male' : 'female';
+        document.getElementById('gender').value = gender;
+      } else {
+        gender = document.getElementById('gender').value;
+      }
+
+      // Национальность
+      let natKey;
+      if (document.getElementById('randNationality').checked) {
+        natKey = rand(nationalityKeys);
+        document.getElementById('nationality').value = natKey;
+      } else {
+        natKey = document.getElementById('nationality').value;
+      }
+      const nat = data.nationalities[natKey];
+
+      // Возраст
       let min = parseInt(document.getElementById('ageMin').value) || 18;
       let max = parseInt(document.getElementById('ageMax').value) || 45;
       if (min > max) [min, max] = [max, min];
       if (min < 14) min = 14;
       if (max > 90) max = 90;
 
-      const name = rand(data[gender].names);
-      const surname = rand(data[gender].surnames);
-      const age = randInt(min, max);
+      let age;
+      if (document.getElementById('randAge').checked) {
+        // Полный диапазон при случайном возрасте
+        age = randInt(16, 65);
+        // Обновляем поля для наглядности
+        document.getElementById('ageMin').value = 16;
+        document.getElementById('ageMax').value = 65;
+      } else {
+        age = randInt(min, max);
+      }
 
+      // Имя и фамилия
+      const namePool = nat[gender];
+      const firstName = rand(namePool.names);
+      const lastName = rand(namePool.surnames);
+
+      // Физические параметры
       const hRange = data.height[gender];
       const wRange = data.weight[gender];
       const height = randInt(hRange[0], hRange[1]);
       const weight = randInt(wRange[0], wRange[1]);
       const eyes = rand(data.eyes);
-      const hair = rand(data.hair[gender]);
+      const hairColor = rand(data.hairColor);
+      const hairStyle = rand(data.hairStyle[gender]);
       const body = rand(data.body[gender]);
 
       const clothing = rand(data.clothing[gender]);
-      const traits = pick(data.traits, randInt(3, 5));
+
+      // Черты с учётом рода
+      const traitPairs = pick(data.traits, randInt(3, 5));
+      const traits = traitPairs.map(pair => gender === 'male' ? pair[0] : pair[1]);
+
       const qualities = pick(data.qualities, randInt(3, 5));
-      const job = rand(data.jobs);
+
+      // Работа с учётом рода
+      const jobPair = rand(data.jobs);
+      const job = gender === 'male' ? jobPair[0] : jobPair[1];
+
       const interests = pick(data.interests, randInt(3, 5));
       const facts = pick(data.facts, randInt(2, 4));
 
-      document.getElementById('fullName').textContent = `${name} ${surname}`;
-      document.getElementById('ageGender').textContent = `${age} лет · ${gender === 'male' ? 'мужчина' : 'женщина'}`;
+      // Отображение
+      const genderLabel = gender === 'male' ? 'мужчина' : 'женщина';
+      const natLabel = nat.label;
+
+      document.getElementById('fullName').textContent = `${firstName} ${lastName}`;
+      document.getElementById('meta').textContent = `${age} лет · ${genderLabel} · ${natLabel}`;
+
       document.getElementById('appearance').textContent =
-        `Рост ${height} см, вес ${weight} кг. ${body.charAt(0).toUpperCase() + body.slice(1)} телосложение. ${eyes.charAt(0).toUpperCase() + eyes.slice(1)} глаза, ${hair} волосы.`;
+        `Рост ${height} см, вес ${weight} кг. ${body.charAt(0).toUpperCase() + body.slice(1)} телосложение. ` +
+        `${eyes.charAt(0).toUpperCase() + eyes.slice(1)} глаза. Волосы: ${hairColor}, ${hairStyle}.`;
+
       document.getElementById('clothing').textContent = clothing.charAt(0).toUpperCase() + clothing.slice(1) + '.';
 
       document.getElementById('traits').innerHTML = traits.map(t => `<span class="tag">${t}</span>`).join('');
@@ -278,9 +395,9 @@
 
       // Текст для копирования
       lastCharacterText = [
-        `${name} ${surname}, ${age} лет (${gender === 'male' ? 'мужчина' : 'женщина'})`,
+        `${firstName} ${lastName}, ${age} лет (${genderLabel}, ${natLabel})`,
         ``,
-        `Внешность: рост ${height} см, вес ${weight} кг, ${body} телосложение, ${eyes} глаза, ${hair} волосы.`,
+        `Внешность: рост ${height} см, вес ${weight} кг, ${body} телосложение, ${eyes} глаза, волосы ${hairColor}, ${hairStyle}.`,
         `Одежда: ${clothing}.`,
         ``,
         `Черты характера: ${traits.join(', ')}.`,
@@ -305,7 +422,7 @@
       });
     }
 
-    // Сразу один персонаж при загрузке
+    // Первый персонаж при загрузке
     generate();
   </script>
 </body>
