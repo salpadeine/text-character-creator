@@ -266,7 +266,8 @@
       </div>
 
       <div class="actions">
-        <button class="btn-secondary" onclick="copyCharacter()">Скопировать текст</button>
+        <button class="btn-secondary" onclick="copyCharacter('ru')">Скопировать (RU)</button>
+        <button class="btn-secondary" onclick="copyCharacter('en')">Copy (EN)</button>
         <span class="copied" id="copied">Скопировано</span>
       </div>
     </div>
@@ -305,7 +306,7 @@
       return res;
     }
 
-    let lastCharacterText = "";
+    let lastChar = null;
 
     function fullRandom() {
       document.getElementById('randGender').checked = true;
@@ -435,32 +436,337 @@
       document.getElementById('interests').innerHTML = interests.map(i => `<span class="tag">${i}</span>`).join('');
       document.getElementById('facts').innerHTML = facts.map(f => `<li>${f}</li>`).join('');
 
-      // Текст для копирования
-      lastCharacterText = [
-        `${firstName} ${lastName}, ${age} лет (${genderLabel}, ${natLabel})`,
-        ``,
-        `Внешность: рост ${height} см, вес ${weight} кг, ${body} телосложение, ${eyes} глаза. Цвет волос: ${hairColor}. Причёска: ${hairStyle}.`,
-        `Одежда: ${clothing}.`,
-        ``,
-        `Черты характера: ${traits.join(', ')}.`,
-        `Личные качества: ${qualities.join(', ')}.`,
-        `Опыт работы: ${job}.`,
-        `Интересы: ${interests.join(', ')}.`,
-        ``,
-        `Интересные факты:`,
-        ...facts.map(f => `• ${f}`)
-      ].join('\n');
+      // Сохраняем данные персонажа для копирования на двух языках
+      lastChar = {
+        firstName, lastName, age, gender, genderLabel, natLabel, natKey,
+        height, weight, body, eyes, hairColor, hairStyle, clothing,
+        traits, qualities, job, interests, facts
+      };
 
       document.getElementById('result').classList.add('show');
       document.getElementById('copied').classList.remove('show');
     }
 
-    function copyCharacter() {
-      if (!lastCharacterText) return;
-      navigator.clipboard.writeText(lastCharacterText).then(() => {
-        const el = document.getElementById('copied');
-        el.classList.add('show');
-        setTimeout(() => el.classList.remove('show'), 2000);
+    // Полный английский перевод
+    const EN = {
+      gender: { male: "male", female: "female" },
+      nat: {
+        russian: { male: "Russian", female: "Russian" },
+        ukrainian: { male: "Ukrainian", female: "Ukrainian" },
+        american: { male: "American", female: "American" },
+        japanese: { male: "Japanese", female: "Japanese" },
+        french: { male: "French", female: "French" }
+      },
+      body: {
+        "худощавое":"slim","субтильное":"slight","сухощавое":"lean","стройное":"slender",
+        "среднего телосложения":"average build","пропорциональное":"well-proportioned",
+        "атлетическое":"athletic","мускулистое":"muscular","крепкое":"sturdy",
+        "с развитой мускулатурой рук":"with well-developed arms","плотное":"stocky",
+        "коренастое":"sturdy","широкоплечее":"broad-shouldered","с широкой грудной клеткой":"broad-chested",
+        "с широкой спиной":"broad-backed","с мощной шеей":"thick-necked","массивное":"massive",
+        "с небольшим животом":"with a slight belly","хрупкое":"fragile","изящное":"elegant",
+        "подтянутое":"toned","с узкой талией":"narrow-waisted","спортивное":"athletic",
+        "атлетичное":"athletic","с небольшой грудью":"small-breasted","с узкими бёдрами":"narrow-hipped",
+        "с полной грудью":"full-busted","с широкими бёдрами":"wide-hipped","с пышными формами":"curvy",
+        "пышное":"voluptuous","с мягкими формами":"soft-figured","с выраженной талией и бёдрами":"hourglass figure",
+        "с большой грудью":"large-breasted","с круглой большой попой":"with a large round butt",
+        "с широкими бёдрами и полной грудью":"wide-hipped and full-busted","компактное":"petite",
+        "с округлыми формами":"rounded figure"
+      },
+      eyes: {
+        "карие":"brown","тёмно-карие":"dark brown","светло-карие":"light brown",
+        "голубые":"blue","серо-голубые":"gray-blue","серые":"gray","зелёные":"green",
+        "серо-зелёные":"gray-green","ореховые":"hazel","чёрные":"black","синие":"blue"
+      },
+      hairColor: {
+        "тёмные":"dark","чёрные":"black","тёмно-русые":"dark brown","русые":"light brown",
+        "светло-русые":"dirty blond","светлые":"blond","блонд":"blond","платиновый блонд":"platinum blond",
+        "каштановые":"chestnut","рыжие":"red","медно-рыжие":"copper red","пепельные":"ash",
+        "седые":"gray","с проседью":"graying","с мелированием":"highlighted","с балаяжем":"balayage"
+      },
+      hairStyle: {
+        "очень короткие, под машинку":"very short, buzz cut","коротко стриженные":"short-cropped",
+        "бритые наголо":"shaved bald","короткие, с выбритыми висками":"short with shaved temples",
+        "короткие, в стиле андеркат":"short undercut","средней длины, зачёсанные назад":"medium length, slicked back",
+        "средней длины, с пробором набок":"medium length, side part","средней длины, волнистые":"medium length, wavy",
+        "средней длины, с лёгкой волной":"medium length with a slight wave","до плеч, прямые":"shoulder-length, straight",
+        "до плеч, кудрявые":"shoulder-length, curly","длинные, собранные в хвост":"long, tied in a ponytail",
+        "короткие, аккуратно уложенные":"short, neatly styled","короткие, с длинной чёлкой":"short with long bangs",
+        "очень короткая стрижка (пикси)":"very short pixie cut","короткое каре":"short bob",
+        "каре до подбородка":"chin-length bob","боб":"bob","короткие, чуть ниже ушей":"short, just below the ears",
+        "средней длины, до плеч":"medium length, to the shoulders","до лопаток, прямые":"straight, to the shoulder blades",
+        "до лопаток, волнистые":"wavy, to the shoulder blades","длинные, до пояса":"long, waist-length",
+        "длинные, вьющиеся":"long and curly","длинные, собраны в высокий хвост":"long, in a high ponytail",
+        "длинные, собраны в пучок":"long, in a bun","длинные, в свободной косе":"long, in a loose braid",
+        "средней длины, с мягкими волнами":"medium length with soft waves","длинные, с локонами":"long with curls",
+        "короткие, с чёлкой":"short with bangs"
+      },
+      clothing: {
+        "тёмная футболка, джинсы и старые кроссовки":"dark t-shirt, jeans and old sneakers",
+        "рубашка в клетку, чёрные брюки, кожаная куртка":"plaid shirt, black pants, leather jacket",
+        "худи, спортивные штаны, массивные ботинки":"hoodie, sweatpants, heavy boots",
+        "строгий костюм-тройка, но галстук ослаблен":"formal three-piece suit with a loosened tie",
+        "свитер крупной вязки, джинсы, ботинки на толстой подошве":"chunky knit sweater, jeans, thick-soled boots",
+        "военная куртка, тёмные штаны, берцы":"military jacket, dark pants, combat boots",
+        "простая белая рубашка, серые брюки, кеды":"simple white shirt, gray pants, sneakers",
+        "чёрный свитер-водолазка, джинсы, кожаные ботинки":"black turtleneck, jeans, leather boots",
+        "куртка-бомбер, чиносы, белые кроссовки":"bomber jacket, chinos, white sneakers",
+        "клетчатый пиджак поверх футболки, тёмные брюки":"plaid blazer over a t-shirt, dark pants",
+        "стёганая куртка, шерстяной шарф, высокие ботинки":"quilted jacket, wool scarf, tall boots",
+        "рабочая куртка, джинсы с пятнами краски, тяжёлые ботинки":"work jacket, paint-stained jeans, heavy boots",
+        "тёмно-синий блейзер, светлая рубашка без галстука":"navy blazer, light shirt without a tie",
+        "длинное пальто, шарф, классические туфли":"long coat, scarf, classic shoes",
+        "камуфляжные штаны, худи с капюшоном, тактические ботинки":"camo pants, hooded sweatshirt, tactical boots",
+        "свитшот с принтом, рваные джинсы, кеды":"printed sweatshirt, ripped jeans, sneakers",
+        "шерстяной кардиган, рубашка, брюки чинос":"wool cardigan, shirt, chino pants",
+        "кожаная косуха, чёрные джинсы, байкерские ботинки":"leather biker jacket, black jeans, motorcycle boots",
+        "простая футболка, карго-штаны, треккинговые ботинки":"plain t-shirt, cargo pants, hiking boots",
+        "тренч, свитер, классические брюки":"trench coat, sweater, classic trousers",
+        "пуховик, шапка-бини, спортивные штаны":"down jacket, beanie, sweatpants",
+        "рубашка с закатанными рукавами, подтяжки, брюки":"shirt with rolled-up sleeves, suspenders, pants",
+        "вязаный жилет поверх рубашки, твидные брюки":"knit vest over a shirt, tweed pants",
+        "чёрная водолазка, пальто, ботинки челси":"black turtleneck, coat, chelsea boots",
+        "свитер оверсайз, джинсы и массивные ботинки":"oversized sweater, jeans and chunky boots",
+        "чёрное платье до колен и кожаная куртка":"black knee-length dress and leather jacket",
+        "водолазка, юбка-карандаш, ботильоны":"turtleneck, pencil skirt, ankle boots",
+        "худи, велосипедки, кроссовки":"hoodie, bike shorts, sneakers",
+        "рубашка мужского кроя, широкие брюки":"men's-cut shirt, wide-leg pants",
+        "длинное пальто, шарф, ботинки на платформе":"long coat, scarf, platform boots",
+        "простая футболка, джинсы, кеды":"simple t-shirt, jeans, sneakers",
+        "свитер крупной вязки, юбка миди, ботинки":"chunky knit sweater, midi skirt, boots",
+        "кожаная куртка, чёрные джинсы, массивные ботинки":"leather jacket, black jeans, chunky boots",
+        "платье-рубашка, ремень, лоферы":"shirt dress, belt, loafers",
+        "тренч, базовый свитер, классические брюки":"trench coat, basic sweater, classic trousers",
+        "спортивный костюм, кроссовки, кепка":"tracksuit, sneakers, baseball cap",
+        "блузка с бантом, юбка А-силуэта, туфли":"blouse with a bow, A-line skirt, heels",
+        "оверсайз-блейзер, топ, широкие брюки":"oversized blazer, top, wide-leg pants",
+        "пуховик, шапка, джинсы, угги":"down jacket, hat, jeans, uggs",
+        "чёрный комбинезон, ботильоны, минималистичные украшения":"black jumpsuit, ankle boots, minimalist jewelry",
+        "вязаное платье, колготки, ботинки на шнуровке":"knit dress, tights, lace-up boots",
+        "джинсовая куртка, футболка, юбка, кеды":"denim jacket, t-shirt, skirt, sneakers",
+        "кашемировый свитер, брюки со стрелками, лоферы":"cashmere sweater, tailored pants, loafers",
+        "длинная юбка, свитер, ботинки на низком ходу":"long skirt, sweater, low-heeled boots",
+        "короткое платье, колготки в сеточку, ботильоны":"short dress, fishnet tights, ankle boots",
+        "рубашка в клетку, джинсы mom, белые кроссовки":"plaid shirt, mom jeans, white sneakers",
+        "пальто oversize, шарф, перчатки, ботинки":"oversized coat, scarf, gloves, boots",
+        "топ, широкие брюки с высокой талией, сандалии на платформе":"top, high-waisted wide pants, platform sandals"
+      },
+      traits: {
+        "молчаливый":"silent","молчаливая":"silent","вспыльчивый":"hot-tempered","вспыльчивая":"hot-tempered",
+        "саркастичный":"sarcastic","саркастичная":"sarcastic","добродушный":"good-natured","добродушная":"good-natured",
+        "подозрительный":"suspicious","подозрительная":"suspicious","прямолинейный":"straightforward","прямолинейная":"straightforward",
+        "закрытый":"reserved","закрытая":"reserved","общительный":"sociable","общительная":"sociable",
+        "ироничный":"ironic","ироничная":"ironic","серьёзный":"serious","серьёзная":"serious",
+        "импульсивный":"impulsive","импульсивная":"impulsive","рассудительный":"sensible","рассудительная":"sensible",
+        "холодный":"cold","холодная":"cold","тёплый":"warm","тёплая":"warm",
+        "циничный":"cynical","циничная":"cynical","наивный":"naive","наивная":"naive",
+        "упрямый":"stubborn","упрямая":"stubborn","гибкий":"flexible","гибкая":"flexible",
+        "сдержанный":"restrained","сдержанная":"restrained","эмоциональный":"emotional","эмоциональная":"emotional",
+        "скептичный":"skeptical","скептичная":"skeptical","оптимистичный":"optimistic","оптимистичная":"optimistic",
+        "пессимистичный":"pessimistic","пессимистичная":"pessimistic","любопытный":"curious","любопытная":"curious",
+        "равнодушный":"indifferent","равнодушная":"indifferent","страстный":"passionate","страстная":"passionate",
+        "флегматичный":"phlegmatic","флегматичная":"phlegmatic","резкий":"blunt","резкая":"blunt",
+        "мягкий":"gentle","мягкая":"gentle","язвительный":"caustic","язвительная":"caustic",
+        "тактичный":"tactful","тактичная":"tactful","грубоватый":"rough","грубоватая":"rough",
+        "вежливый":"polite","вежливая":"polite","заносчивый":"arrogant","заносчивая":"arrogant",
+        "скромный":"modest","скромная":"modest","самоуверенный":"self-confident","самоуверенная":"self-confident",
+        "неуверенный":"insecure","неуверенная":"insecure","решительный":"decisive","решительная":"decisive",
+        "нерешительный":"hesitant","нерешительная":"hesitant","осторожный":"cautious","осторожная":"cautious",
+        "рисковый":"risk-taking","рисковая":"risk-taking","дотошный":"meticulous","дотошная":"meticulous",
+        "практичный":"practical","практичная":"practical","мечтательный":"dreamy","мечтательная":"dreamy",
+        "прагматичный":"pragmatic","прагматичная":"pragmatic","энергичный":"energetic","энергичная":"energetic",
+        "задумчивый":"thoughtful","задумчивая":"thoughtful"
+      },
+      qualities: {
+        "честность":"honesty","лояльность":"loyalty","трудолюбие":"hard work","любознательность":"curiosity",
+        "осторожность":"caution","амбициозность":"ambition","эмпатия":"empathy","решительность":"decisiveness",
+        "терпение":"patience","креативность":"creativity","дисциплина":"discipline","независимость":"independence",
+        "чувство юмора":"sense of humor","ответственность":"responsibility","склонность к риску":"risk appetite",
+        "надёжность":"reliability","пунктуальность":"punctuality","организованность":"organization",
+        "адаптивность":"adaptability","лидерские качества":"leadership","способность слушать":"ability to listen",
+        "самокритичность":"self-criticism","уверенность в себе":"self-confidence","стрессоустойчивость":"stress resistance",
+        "целеустремлённость":"purposefulness","внимательность к деталям":"attention to detail",
+        "способность к компромиссу":"ability to compromise","принципиальность":"principled nature",
+        "доброта":"kindness","справедливость":"fairness","мужество":"courage","выдержка":"endurance",
+        "изобретательность":"inventiveness","настойчивость":"persistence","скромность":"modesty",
+        "щедрость":"generosity","благодарность":"gratitude","самоотверженность":"selflessness",
+        "проницательность":"insight"
+      },
+      jobs: {
+        "бывший военный":"former military","бывшая военная":"former military",
+        "программист":"programmer","программистка":"programmer",
+        "врач скорой помощи":"emergency doctor",
+        "учитель истории":"history teacher","учительница истории":"history teacher",
+        "бармен":"bartender","барменша":"bartender",
+        "журналист":"journalist","журналистка":"journalist",
+        "механик":"mechanic","архитектор":"architect",
+        "библиотекарь":"librarian","библиотекарша":"librarian",
+        "охранник":"security guard","охранница":"security guard",
+        "курьер":"courier","дизайнер":"designer","повар":"cook","фотограф":"photographer",
+        "юрист":"lawyer","строитель":"construction worker","музыкант":"musician",
+        "таксист":"taxi driver","таксистка":"taxi driver",
+        "следователь":"investigator","фермер":"farmer","медсестра":"nurse",
+        "инженер":"engineer","переводчик":"translator","переводчица":"translator",
+        "психолог":"psychologist","ветеринар":"veterinarian",
+        "пожарный":"firefighter","пожарная":"firefighter",
+        "пилот":"pilot","моряк":"sailor","морячка":"sailor",
+        "геолог":"geologist","археолог":"archaeologist","историк":"historian",
+        "химик":"chemist","биолог":"biologist","физик":"physicist","экономист":"economist",
+        "бухгалтер":"accountant","маркетолог":"marketer","логист":"logistics specialist",
+        "кассир":"cashier","кассирша":"cashier",
+        "официант":"waiter","официантка":"waitress","бариста":"barista",
+        "парикмахер":"hairdresser","визажист":"makeup artist",
+        "массажист":"massage therapist","массажистка":"massage therapist",
+        "тренер":"coach","автомеханик":"auto mechanic","электрик":"electrician",
+        "сантехник":"plumber","плотник":"carpenter",
+        "сварщик":"welder","сварщица":"welder",
+        "художник":"artist","художница":"artist",
+        "писатель":"writer","писательница":"writer",
+        "актёр":"actor","актриса":"actress",
+        "режиссёр":"director","сценарист":"screenwriter","экскурсовод":"tour guide",
+        "социальный работник":"social worker","детектив":"detective","частный сыщик":"private investigator"
+      },
+      interests: {
+        "чтение старых книг":"reading old books","ночные прогулки":"night walks","коллекционирование":"collecting",
+        "шахматы":"chess","фотография":"photography","история":"history","оружие":"weapons",
+        "кулинария":"cooking","музыка":"music","путешествия автостопом":"hitchhiking","рыбалка":"fishing",
+        "рисование":"drawing","бокс":"boxing","садоводство":"gardening","астрономия":"astronomy",
+        "настольные игры":"board games","ремонт техники":"repairing gadgets","беговые лыжи":"cross-country skiing",
+        "альпинизм":"mountaineering","скалолазание":"rock climbing","дайвинг":"diving","сёрфинг":"surfing",
+        "велогонки":"cycling","бег":"running","йога":"yoga","медитация":"meditation",
+        "каллиграфия":"calligraphy","вязание":"knitting","столярное дело":"woodworking","гончарное дело":"pottery",
+        "стрельба":"shooting","фехтование":"fencing","боевые искусства":"martial arts","танцы":"dancing",
+        "пение":"singing","игра на гитаре":"playing guitar","игра на фортепиано":"playing piano","диджеинг":"DJing",
+        "написание стихов":"writing poetry","ведение дневника":"keeping a diary","изучение языков":"learning languages",
+        "генеалогия":"genealogy","нумизматика":"numismatics","филателия":"philately","моделизм":"scale modeling",
+        "радиолюбительство":"amateur radio","наблюдение за птицами":"birdwatching","грибная охота":"mushroom hunting",
+        "пчеловодство":"beekeeping","виноделие":"winemaking","путешествия на поезде":"train travel",
+        "пешие походы":"hiking","водный туризм":"water tourism","историческая реконструкция":"historical reenactment",
+        "ролевые игры":"role-playing games","покер":"poker","головоломки":"puzzles","кроссворды":"crosswords"
+      },
+      facts: {
+        "Никогда не ест мясо по понедельникам":"Never eats meat on Mondays",
+        "Спит всего 4–5 часов и чувствует себя нормально":"Sleeps only 4–5 hours and feels fine",
+        "Собирает старые монеты":"Collects old coins",
+        "Боится высоты, но работает на высотных объектах":"Afraid of heights but works on high-rise sites",
+        "Пишет письма от руки, даже когда можно написать сообщение":"Writes letters by hand even when a message would do",
+        "Знает три языка, но стесняется говорить":"Knows three languages but is shy about speaking them",
+        "Потерял важный документ и с тех пор всё копирует в трёх экземплярах":"Lost an important document and now copies everything in triplicate",
+        "Имеет шрам, о котором отказывается рассказывать":"Has a scar they refuse to talk about",
+        "Каждый год в один и тот же день уезжает один":"Every year on the same day leaves alone",
+        "Держит дома растение, которому уже больше десяти лет":"Keeps a houseplant that is over ten years old",
+        "Может часами молчать в компании и это никого не смущает":"Can stay silent for hours in company and no one minds",
+        "В детстве хотел стать кем-то совершенно другим":"As a child wanted to become someone completely different",
+        "Никогда не носит часы, но всегда точно знает время":"Never wears a watch but always knows the exact time",
+        "Коллекционирует билеты из поездок":"Collects tickets from trips",
+        "Раз в год полностью меняет причёску":"Completely changes hairstyle once a year",
+        "Не умеет плавать и тщательно это скрывает":"Cannot swim and carefully hides it",
+        "Помнит все дни рождения знакомых, но забывает свой":"Remembers everyone's birthdays but forgets their own",
+        "Разговаривает с собой вслух, когда думает":"Talks to themselves out loud when thinking",
+        "Всегда носит с собой маленький блокнот":"Always carries a small notebook",
+        "Ненавидит, когда кто-то трогает его вещи":"Hates when someone touches their things",
+        "Может есть одно и то же блюдо неделю подряд":"Can eat the same dish for a whole week",
+        "Спит только на левом боку":"Sleeps only on the left side",
+        "Боится собак, хотя никогда не признаётся":"Afraid of dogs though never admits it",
+        "Знает наизусть несколько длинных стихотворений":"Knows several long poems by heart",
+        "Никогда не пользуется лифтом без крайней необходимости":"Never uses an elevator unless absolutely necessary",
+        "Пишет левой рукой, хотя правша":"Writes with the left hand despite being right-handed",
+        "Коллекционирует старые карты городов":"Collects old city maps",
+        "Каждый вечер записывает три вещи, за которые благодарен":"Every evening writes down three things they are grateful for",
+        "Не смотрит телевизор уже много лет":"Hasn't watched TV for many years",
+        "Всегда выбирает самый дальний столик в кафе":"Always chooses the farthest table in a café",
+        "Имеет привычку считать ступеньки":"Has a habit of counting steps",
+        "Никогда не выбрасывает старые письма":"Never throws away old letters",
+        "Может определить марку автомобиля по звуку мотора":"Can identify a car brand by the sound of the engine",
+        "Носит один и тот же парфюм уже десять лет":"Has worn the same perfume for ten years",
+        "Не любит, когда ему дарят цветы":"Doesn't like being given flowers",
+        "Всегда читает инструкцию до конца":"Always reads the instructions to the end",
+        "Умеет чинить почти любую мелкую технику":"Can fix almost any small appliance",
+        "Боится темноты, но не включает ночник":"Afraid of the dark but doesn't turn on a night light",
+        "Коллекционирует пустые тетради":"Collects empty notebooks",
+        "Раз в месяц полностью отключает телефон на сутки":"Once a month completely turns off the phone for a day",
+        "Знает все созвездия северного полушария":"Knows all the constellations of the northern hemisphere",
+        "Никогда не опаздывает и не приходит раньше":"Never late and never early",
+        "Пишет только чёрной ручкой":"Writes only with a black pen",
+        "Имеет странную фобию на определённый звук":"Has a strange phobia of a certain sound",
+        "Может часами наблюдать за огнём":"Can watch a fire for hours",
+        "Не ест сладкое после шести вечера":"Doesn't eat sweets after six in the evening",
+        "Всегда носит с собой складной нож":"Always carries a folding knife",
+        "Помнит запахи лучше, чем лица":"Remembers smells better than faces",
+        "Никогда не смотрит в глаза дольше нескольких секунд":"Never looks into eyes for more than a few seconds",
+        "Имеет ритуал перед важными событиями":"Has a ritual before important events",
+        "Собирает цитаты из случайных разговоров":"Collects quotes from random conversations",
+        "Не любит фотографироваться":"Doesn't like being photographed",
+        "Может заснуть в любой позе и в любом месте":"Can fall asleep in any position and any place",
+        "Всегда проверяет дважды, закрыта ли дверь":"Always double-checks if the door is locked"
+      }
+    };
+
+    // Транслитерация кириллицы → латиница
+    function translit(str) {
+      const map = {
+        'а':'a','б':'b','в':'v','г':'g','д':'d','е':'e','ё':'yo','ж':'zh','з':'z','и':'i','й':'y',
+        'к':'k','л':'l','м':'m','н':'n','о':'o','п':'p','р':'r','с':'s','т':'t','у':'u','ф':'f',
+        'х':'kh','ц':'ts','ч':'ch','ш':'sh','щ':'shch','ъ':'','ы':'y','ь':'','э':'e','ю':'yu','я':'ya',
+        'А':'A','Б':'B','В':'V','Г':'G','Д':'D','Е':'E','Ё':'Yo','Ж':'Zh','З':'Z','И':'I','Й':'Y',
+        'К':'K','Л':'L','М':'M','Н':'N','О':'O','П':'P','Р':'R','С':'S','Т':'T','У':'U','Ф':'F',
+        'Х':'Kh','Ц':'Ts','Ч':'Ch','Ш':'Sh','Щ':'Shch','Ъ':'','Ы':'Y','Ь':'','Э':'E','Ю':'Yu','Я':'Ya',
+        'і':'i','ї':'yi','є':'ye','ґ':'g','І':'I','Ї':'Yi','Є':'Ye','Ґ':'G'
+      };
+      return str.split('').map(c => map[c] !== undefined ? map[c] : c).join('');
+    }
+
+    function t(map, key) { return map[key] || key; }
+
+    function buildText(lang) {
+      if (!lastChar) return "";
+      const c = lastChar;
+      if (lang === "en") {
+        const g = EN.gender[c.gender];
+        const n = EN.nat[c.natKey][c.gender];
+        const name = (c.natKey === "russian" || c.natKey === "ukrainian")
+          ? translit(c.firstName) + " " + translit(c.lastName)
+          : c.firstName + " " + c.lastName;
+        return [
+          `${name}, ${c.age} years old (${g}, ${n})`,
+          ``,
+          `Appearance: height ${c.height} cm, weight ${c.weight} kg, ${t(EN.body, c.body)} build, ${t(EN.eyes, c.eyes)} eyes. Hair color: ${t(EN.hairColor, c.hairColor)}. Hairstyle: ${t(EN.hairStyle, c.hairStyle)}.`,
+          `Clothing: ${t(EN.clothing, c.clothing)}.`,
+          ``,
+          `Personality traits: ${c.traits.map(x => t(EN.traits, x)).join(", ")}.`,
+          `Personal qualities: ${c.qualities.map(x => t(EN.qualities, x)).join(", ")}.`,
+          `Occupation: ${t(EN.jobs, c.job)}.`,
+          `Interests: ${c.interests.map(x => t(EN.interests, x)).join(", ")}.`,
+          ``,
+          `Interesting facts:`,
+          ...c.facts.map(f => `• ${t(EN.facts, f)}`)
+        ].join("\n");
+      }
+      // Russian
+      return [
+        `${c.firstName} ${c.lastName}, ${c.age} лет (${c.genderLabel}, ${c.natLabel})`,
+        ``,
+        `Внешность: рост ${c.height} см, вес ${c.weight} кг, ${c.body} телосложение, ${c.eyes} глаза. Цвет волос: ${c.hairColor}. Причёска: ${c.hairStyle}.`,
+        `Одежда: ${c.clothing}.`,
+        ``,
+        `Черты характера: ${c.traits.join(", ")}.`,
+        `Личные качества: ${c.qualities.join(", ")}.`,
+        `Опыт работы: ${c.job}.`,
+        `Интересы: ${c.interests.join(", ")}.`,
+        ``,
+        `Интересные факты:`,
+        ...c.facts.map(f => `• ${f}`)
+      ].join("\n");
+    }
+
+    function copyCharacter(lang = "ru") {
+      const text = buildText(lang);
+      if (!text) return;
+      navigator.clipboard.writeText(text).then(() => {
+        const el = document.getElementById("copied");
+        el.textContent = lang === "en" ? "Copied" : "Скопировано";
+        el.classList.add("show");
+        setTimeout(() => el.classList.remove("show"), 2000);
       });
     }
 
@@ -469,3 +775,4 @@
   </script>
 </body>
 </html>
+

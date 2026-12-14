@@ -11,7 +11,10 @@ const CHARACTER_DATA = {
           "Арсений","Марк","Платон","Савелий","Захар","Даниил","Степан","Георгий","Леонид","Илья",
           "Семён","Пётр","Филипп","Всеволод","Родион","Эдуард","Артур","Дамир","Рамиль","Камиль",
           "Валерий","Виталий","Лука","Мирон","Елисей","Макар","Гордей","Демьян","Тарас","Богдан",
-          "Ростислав","Святослав","Ян","Давид","Адам","Игнат","Клим","Назар","Тихон","Фома"
+          "Ростислав","Святослав","Ян","Давид","Адам","Игнат","Клим","Назар","Тихон","Фома",
+          "Герман","Иннокентий","Лаврентий","Прохор","Савва","Трофим","Фаддей","Эльдар","Роберт","Виталий",
+          "Антон","Валерий","Георгий","Демид","Ефим","Игнатий","Кузьма","Леонтий","Нестор","Потап",
+          "Ратмир","Серафим","Тихон","Устин","Харитон","Эмиль","Юлий","Яков","Борислав","Владислав"
         ],
         surnames: [
           "Иванов","Смирнов","Кузнецов","Попов","Васильев","Петров","Соколов","Михайлов","Новиков","Фёдоров",
@@ -21,7 +24,9 @@ const CHARACTER_DATA = {
           "Ильин","Максимов","Поляков","Сорокин","Виноградов","Ковалёв","Белов","Медведев","Антонов","Тарасов",
           "Жуков","Баранов","Филиппов","Комаров","Давыдов","Беляев","Герасимов","Богданов","Осипов","Сидоров",
           "Матвеев","Титов","Марков","Миронов","Крылов","Куликов","Карпов","Власов","Мельников","Денисов",
-          "Гаврилов","Ефимов","Голубев","Калинин","Маслов","Литвинов","Трофимов","Нестеров","Харитонов","Абрамов"
+          "Гаврилов","Ефимов","Голубев","Калинин","Маслов","Литвинов","Трофимов","Нестеров","Харитонов","Абрамов",
+          "Белоусов","Громов","Колесников","Ларионов","Мясников","Носков","Овчинников","Панов","Родионов","Сазонов",
+          "Терентьев","Устинов","Фомин","Цветков","Чернов","Широков","Щукин","Юдин","Яшин","Архипов"
         ]
       },
       female: {
@@ -32,7 +37,10 @@ const CHARACTER_DATA = {
           "Надежда","Зоя","Раиса","Инна","Лариса","Нина","Вера","Тамара","Евгения","Алла",
           "Жанна","Регина","Эльвира","Лидия","Снежана","Милана","Ульяна","Варвара","Ева","Злата",
           "Агата","Мирослава","Ярослава","Влада","Ника","Лада","Карина","Аделина","Эмилия","Василиса",
-          "Таисия","Майя","Лилия","Инга","Алина","Олеся","Яна","Марина","Анжела","Кира"
+          "Таисия","Майя","Лилия","Инга","Алина","Олеся","Яна","Марина","Анжела","Кира",
+          "Агафья","Василиса","Глафира","Евдокия","Зинаида","Клавдия","Людмила","Марфа","Прасковья","Степанида",
+          "Тамара","Ульяна","Фаина","Христина","Эмма","Юлиана","Ярослава","Борислава","Владислава","Милослава",
+          "Нелли","Оксана","Раиса","Серафима","Таисья","Эльза","Альбина","Виолетта","Дина","Жанна"
         ],
         surnames: [
           "Иванова","Смирнова","Кузнецова","Попова","Васильева","Петрова","Соколова","Михайлова","Новикова","Фёдорова",
@@ -42,7 +50,9 @@ const CHARACTER_DATA = {
           "Ильина","Максимова","Полякова","Сорокина","Виноградова","Ковалёва","Белова","Медведева","Антонова","Тарасова",
           "Жукова","Баранова","Филиппова","Комарова","Давыдова","Беляева","Герасимова","Богданова","Осипова","Сидорова",
           "Матвеева","Титова","Маркова","Миронова","Крылова","Куликова","Карпова","Власова","Мельникова","Денисова",
-          "Гаврилова","Ефимова","Голубева","Калинина","Маслова","Литвинова","Трофимова","Нестерова","Харитонова","Абрамова"
+          "Гаврилова","Ефимова","Голубева","Калинина","Маслова","Литвинова","Трофимова","Нестерова","Харитонова","Абрамова",
+          "Белоусова","Громова","Колесникова","Ларионова","Мясникова","Носкова","Овчинникова","Панова","Родионова","Сазонова",
+          "Терентьева","Устинова","Фомина","Цветкова","Чернова","Широкова","Щукина","Юдина","Яшина","Архипова"
         ]
       }
     },
@@ -87,14 +97,19 @@ const CHARACTER_DATA = {
           "Christopher","Daniel","Matthew","Anthony","Mark","Donald","Steven","Paul","Andrew","Joshua",
           "Kenneth","Kevin","Brian","George","Timothy","Ronald","Edward","Jason","Jeffrey","Ryan",
           "Jacob","Gary","Nicholas","Eric","Jonathan","Stephen","Larry","Justin","Scott","Brandon",
-          "Benjamin","Samuel","Raymond","Gregory","Frank","Alexander","Patrick","Jack","Dennis","Jerry"
+          "Benjamin","Samuel","Raymond","Gregory","Frank","Alexander","Patrick","Jack","Dennis","Jerry",
+          "Tyler","Aaron","Jose","Adam","Nathan","Henry","Douglas","Zachary","Peter","Kyle",
+          "Walter","Ethan","Jeremy","Harold","Keith","Christian","Roger","Noah","Gerald","Carl",
+          "Terry","Sean","Austin","Arthur","Lawrence","Dylan","Jesse","Bryan","Billy","Jordan"
         ],
         surnames: [
           "Smith","Johnson","Williams","Brown","Jones","Garcia","Miller","Davis","Rodriguez","Martinez",
           "Hernandez","Lopez","Gonzalez","Wilson","Anderson","Thomas","Taylor","Moore","Jackson","Martin",
           "Lee","Perez","Thompson","White","Harris","Sanchez","Clark","Ramirez","Lewis","Robinson",
           "Walker","Young","Allen","King","Wright","Scott","Torres","Nguyen","Hill","Flores",
-          "Green","Adams","Nelson","Baker","Hall","Rivera","Campbell","Mitchell","Carter","Roberts"
+          "Green","Adams","Nelson","Baker","Hall","Rivera","Campbell","Mitchell","Carter","Roberts",
+          "Gomez","Phillips","Evans","Turner","Diaz","Parker","Cruz","Edwards","Collins","Reyes",
+          "Stewart","Morris","Morales","Murphy","Cook","Rogers","Gutierrez","Ortiz","Morgan","Cooper"
         ]
       },
       female: {
@@ -103,14 +118,19 @@ const CHARACTER_DATA = {
           "Nancy","Lisa","Betty","Margaret","Sandra","Ashley","Kimberly","Emily","Donna","Michelle",
           "Dorothy","Carol","Amanda","Melissa","Deborah","Stephanie","Rebecca","Sharon","Laura","Cynthia",
           "Kathleen","Amy","Angela","Shirley","Anna","Brenda","Pamela","Emma","Nicole","Helen",
-          "Samantha","Katherine","Christine","Debra","Rachel","Carolyn","Janet","Virginia","Maria","Heather"
+          "Samantha","Katherine","Christine","Debra","Rachel","Carolyn","Janet","Virginia","Maria","Heather",
+          "Diane","Julie","Joyce","Victoria","Kelly","Christina","Joan","Evelyn","Judith","Megan",
+          "Cheryl","Andrea","Hannah","Jacqueline","Martha","Gloria","Teresa","Ann","Sara","Madison",
+          "Frances","Kathryn","Janice","Jean","Abigail","Alice","Julia","Judy","Sophia","Grace"
         ],
         surnames: [
           "Smith","Johnson","Williams","Brown","Jones","Garcia","Miller","Davis","Rodriguez","Martinez",
           "Hernandez","Lopez","Gonzalez","Wilson","Anderson","Thomas","Taylor","Moore","Jackson","Martin",
           "Lee","Perez","Thompson","White","Harris","Sanchez","Clark","Ramirez","Lewis","Robinson",
           "Walker","Young","Allen","King","Wright","Scott","Torres","Nguyen","Hill","Flores",
-          "Green","Adams","Nelson","Baker","Hall","Rivera","Campbell","Mitchell","Carter","Roberts"
+          "Green","Adams","Nelson","Baker","Hall","Rivera","Campbell","Mitchell","Carter","Roberts",
+          "Gomez","Phillips","Evans","Turner","Diaz","Parker","Cruz","Edwards","Collins","Reyes",
+          "Stewart","Morris","Morales","Murphy","Cook","Rogers","Gutierrez","Ortiz","Morgan","Cooper"
         ]
       }
     },
