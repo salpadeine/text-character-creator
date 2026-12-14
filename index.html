@@ -298,7 +298,10 @@
       <div class="portrait-box">
         <h3>Фотография персонажа</h3>
         <p class="portrait-note">Создать реалистичный портрет на основе внешности и одежды из анкеты.</p>
-        <button type="button" id="generatePortraitBtn" onclick="generatePortrait()">Сгенерировать фото</button>
+        <div class="buttons">
+          <button type="button" id="generatePortraitBtn" onclick="generatePortrait()">Сгенерировать фото</button>
+          <button type="button" class="btn-secondary" id="copyPortraitPromptBtn" onclick="copyPortraitPrompt()">Скопировать промт</button>
+        </div>
         <p class="portrait-status" id="portraitStatus" role="status" aria-live="polite"></p>
         <img id="portraitImage" class="portrait-image" alt="Сгенерированный портрет персонажа" hidden>
         <a id="portraitDownload" class="portrait-download" download="character-portrait.jpg" hidden>Скачать изображение</a>
@@ -487,6 +490,7 @@
         height, weight, body, eyes, hairColor, hairStyle, clothing,
         traits, qualities, job, interests, facts
       };
+      lastPortraitPrompt = "";
 
       document.getElementById('result').classList.add('show');
       document.getElementById('copied').classList.remove('show');
@@ -1002,6 +1006,54 @@
 
     // Адрес Cloudflare Worker. Заменить после публикации Worker.
     const IMAGE_WORKER_URL = "https://character-image-api.salpadeine.workers.dev";
+    let lastPortraitPrompt = "";
+
+    function buildPortraitPrompt() {
+      const c = lastChar;
+      const gender = c.gender === "male" ? "man" : "woman";
+      const nationality = EN.nat[c.natKey][c.gender];
+      const body = t(EN.body, c.body);
+      const eyes = t(EN.eyes, c.eyes);
+      const hairColor = t(EN.hairColor, c.hairColor);
+      const hairStyle = t(EN.hairStyle, c.hairStyle);
+      const clothing = t(EN.clothing, c.clothing);
+
+      // Случайный тип внешности: избегаем постоянного глянцевого модельного лица.
+      const faceProfiles = [
+        "an ordinary everyday face, approachable and unremarkable in a realistic way, average facial proportions",
+        "a naturally attractive face with individual character, subtle asymmetry and realistic proportions",
+        "distinctive unconventional facial features, an unusual nose shape and a memorable face",
+        "a slightly asymmetrical face, one eyebrow subtly higher, an individual jawline and natural imperfections",
+        "a mature-looking face with subtle forehead lines, smile lines and realistic under-eye texture",
+        "a face with freckles, a few small moles and visible natural skin variation",
+        "a broad face with a softer jawline, fuller cheeks and realistic everyday features",
+        "a narrow face with a prominent nose, defined cheekbones and a distinctive chin"
+      ];
+      const faceProfile = rand(faceProfiles);
+
+      return [
+        `A realistic candid photograph of a ${c.age}-year-old ${nationality} ${gender}.`,
+        `Face and appearance: ${faceProfile}. ${body} build, ${eyes} eyes, ${hairColor} hair, hairstyle: ${hairStyle}.`,
+        `Clothing: ${clothing}.`,
+        "Authentic human appearance, natural facial proportions, realistic skin texture, visible pores, subtle blemishes and fine details. The person looks like an individual encountered in everyday life, with a distinctive face rather than a standardized fashion-model appearance.",
+        "Three-quarter-length environmental portrait, framed from the knees up. Show the head, shoulders, arms, torso, waist, hips and thighs down to the knees. The person is standing naturally and looking toward the camera with a relaxed expression. Soft natural photographic lighting, realistic colors, documentary-style portrait photography."
+      ].join(" ");
+    }
+
+    async function copyPortraitPrompt() {
+      if (!lastChar) {
+        alert("Сначала сгенерируй персонажа.");
+        return;
+      }
+      if (!lastPortraitPrompt) lastPortraitPrompt = buildPortraitPrompt();
+      const status = document.getElementById("portraitStatus");
+      try {
+        await navigator.clipboard.writeText(lastPortraitPrompt);
+        status.textContent = "Промт скопирован. Он соответствует последней генерации или готов к следующей.";
+      } catch (error) {
+        status.textContent = "Не удалось скопировать промт. Проверь разрешение браузера на доступ к буферу обмена.";
+      }
+    }
 
     async function generatePortrait() {
       if (!lastChar) {
@@ -1019,23 +1071,8 @@
       const image = document.getElementById("portraitImage");
       const download = document.getElementById("portraitDownload");
 
-      const c = lastChar;
-      const gender = c.gender === "male" ? "man" : "woman";
-      const nationality = EN.nat[c.natKey][c.gender];
-      const body = t(EN.body, c.body);
-      const eyes = t(EN.eyes, c.eyes);
-      const hairColor = t(EN.hairColor, c.hairColor);
-      const hairStyle = t(EN.hairStyle, c.hairStyle);
-      const clothing = t(EN.clothing, c.clothing);
-
-      const prompt = [
-        `Photorealistic portrait photograph of a ${c.age}-year-old ${nationality} ${gender}.`,
-        `Physical appearance: ${body} build, ${eyes} eyes, ${hairColor} hair, hairstyle: ${hairStyle}.`,
-        `Clothing: ${clothing}.`,
-        "Natural human facial anatomy, realistic skin texture with subtle pores and imperfections, lifelike eyes, detailed hair.",
-        "Three-quarter-length portrait, framed from the knees up. Show the full upper body, waist, hips and thighs down to the knees; keep both shoulders and arms visible, with the entire head and body comfortably inside the frame. The person is standing naturally and looking toward the camera, relaxed natural expression, soft natural photographic lighting, realistic colors, high-end editorial photography. Not a close-up, not a headshot, and do not crop the image at the chest or waist.",
-        "The person must look like an ordinary real human being, not a 3D render, illustration, painting, anime character or beauty-filtered model."
-      ].join(" ");
+      const prompt = buildPortraitPrompt();
+      lastPortraitPrompt = prompt;
 
       button.disabled = true;
       button.textContent = "Генерирую…";
