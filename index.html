@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Генератор персонажей</title>
+  <style>
+    :root {
+      --bg: #0f0f13;
+      --card: #1a1a22;
+      --accent: #7c5cff;
+      --text: #e8e6f0;
+      --muted: #9b97b0;
+      --border: #2a2a35;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 2rem 1rem;
+      line-height: 1.5;
+    }
+    .container { max-width: 720px; margin: 0 auto; }
+    h1 {
+      font-size: 1.8rem;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+      letter-spacing: -0.02em;
+    }
+    .subtitle { color: var(--muted); margin-bottom: 2rem; font-size: 0.95rem; }
+    .controls {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+      display: grid;
+      gap: 1.2rem;
+    }
+    .row { display: flex; gap: 1rem; flex-wrap: wrap; align-items: end; }
+    label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 0.35rem; }
+    select, input[type="number"] {
+      background: #121218;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.55rem 0.75rem;
+      border-radius: 8px;
+      font-size: 1rem;
+      width: 100%;
+      min-width: 120px;
+    }
+    select:focus, input:focus { outline: 2px solid var(--accent); border-color: transparent; }
+    button {
+      background: var(--accent);
+      color: white;
+      border: none;
+      padding: 0.7rem 1.6rem;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+    button:hover { opacity: 0.9; }
+    button:active { transform: scale(0.98); }
+    .btn-secondary {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+      margin-left: 0.5rem;
+    }
+    .btn-secondary:hover { border-color: var(--accent); }
+    .result {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      display: none;
+    }
+    .result.show { display: block; animation: fade 0.3s ease; }
+    @keyframes fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+    .name {
+      font-size: 1.6rem;
+      font-weight: 600;
+      margin-bottom: 0.25rem;
+    }
+    .age-gender { color: var(--muted); margin-bottom: 1.5rem; }
+    .section { margin-bottom: 1.4rem; }
+    .section h3 {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      margin-bottom: 0.5rem;
+    }
+    .section p { color: var(--text); }
+    .tags { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+    .tag {
+      background: #252530;
+      padding: 0.3rem 0.7rem;
+      border-radius: 20px;
+      font-size: 0.9rem;
+    }
+    .facts { list-style: none; }
+    .facts li {
+      position: relative;
+      padding-left: 1.2rem;
+      margin-bottom: 0.4rem;
+    }
+    .facts li::before {
+      content: "•";
+      position: absolute;
+      left: 0;
+      color: var(--accent);
+    }
+    .actions {
+      margin-top: 1.5rem;
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+    footer {
+      margin-top: 3rem;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+    .copied {
+      color: #4ade80;
+      font-size: 0.85rem;
+      margin-left: 0.5rem;
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+    .copied.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Генератор персонажей</h1>
+    <p class="subtitle">Для текстовых игр. Укажи пол и возрастной диапазон.</p>
+
+    <div class="controls">
+      <div class="row">
+        <div style="flex:1">
+          <label>Пол</label>
+          <select id="gender">
+            <option value="male">Мужской</option>
+            <option value="female">Женский</option>
+          </select>
+        </div>
+        <div style="flex:1">
+          <label>Возраст от</label>
+          <input type="number" id="ageMin" value="18" min="14" max="90">
+        </div>
+        <div style="flex:1">
+          <label>до</label>
+          <input type="number" id="ageMax" value="45" min="14" max="90">
+        </div>
+      </div>
+      <div>
+        <button onclick="generate()">Сгенерировать персонажа</button>
+      </div>
+    </div>
+
+    <div class="result" id="result">
+      <div class="name" id="fullName"></div>
+      <div class="age-gender" id="ageGender"></div>
+
+      <div class="section">
+        <h3>Внешность</h3>
+        <p id="appearance"></p>
+      </div>
+
+      <div class="section">
+        <h3>Одежда</h3>
+        <p id="clothing"></p>
+      </div>
+
+      <div class="section">
+        <h3>Черты характера</h3>
+        <div class="tags" id="traits"></div>
+      </div>
+
+      <div class="section">
+        <h3>Личные качества</h3>
+        <div class="tags" id="qualities"></div>
+      </div>
+
+      <div class="section">
+        <h3>Опыт работы</h3>
+        <p id="job"></p>
+      </div>
+
+      <div class="section">
+        <h3>Интересы</h3>
+        <div class="tags" id="interests"></div>
+      </div>
+
+      <div class="section">
+        <h3>Интересные факты</h3>
+        <ul class="facts" id="facts"></ul>
+      </div>
+
+      <div class="actions">
+        <button class="btn-secondary" onclick="copyCharacter()">Скопировать текст</button>
+        <span class="copied" id="copied">Скопировано</span>
+      </div>
+    </div>
+
+    <footer>Сделано для текстовых игр · GitHub Pages</footer>
+  </div>
+
+  <script src="data.js"></script>
+  <script>
+    const data = CHARACTER_DATA;
+
+    function rand(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    function randInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function pick(arr, n) {
+      const copy = [...arr];
+      const res = [];
+      for (let i = 0; i < n && copy.length; i++) {
+        const idx = Math.floor(Math.random() * copy.length);
+        res.push(copy.splice(idx, 1)[0]);
+      }
+      return res;
+    }
+
+    let lastCharacterText = "";
+
+    function generate() {
+      const gender = document.getElementById('gender').value;
+      let min = parseInt(document.getElementById('ageMin').value) || 18;
+      let max = parseInt(document.getElementById('ageMax').value) || 45;
+      if (min > max) [min, max] = [max, min];
+      if (min < 14) min = 14;
+      if (max > 90) max = 90;
+
+      const name = rand(data[gender].names);
+      const surname = rand(data[gender].surnames);
+      const age = randInt(min, max);
+
+      const hRange = data.height[gender];
+      const wRange = data.weight[gender];
+      const height = randInt(hRange[0], hRange[1]);
+      const weight = randInt(wRange[0], wRange[1]);
+      const eyes = rand(data.eyes);
+      const hair = rand(data.hair[gender]);
+      const body = rand(data.body[gender]);
+
+      const clothing = rand(data.clothing[gender]);
+      const traits = pick(data.traits, randInt(3, 5));
+      const qualities = pick(data.qualities, randInt(3, 5));
+      const job = rand(data.jobs);
+      const interests = pick(data.interests, randInt(3, 5));
+      const facts = pick(data.facts, randInt(2, 4));
+
+      document.getElementById('fullName').textContent = `${name} ${surname}`;
+      document.getElementById('ageGender').textContent = `${age} лет · ${gender === 'male' ? 'мужчина' : 'женщина'}`;
+      document.getElementById('appearance').textContent =
+        `Рост ${height} см, вес ${weight} кг. ${body.charAt(0).toUpperCase() + body.slice(1)} телосложение. ${eyes.charAt(0).toUpperCase() + eyes.slice(1)} глаза, ${hair} волосы.`;
+      document.getElementById('clothing').textContent = clothing.charAt(0).toUpperCase() + clothing.slice(1) + '.';
+
+      document.getElementById('traits').innerHTML = traits.map(t => `<span class="tag">${t}</span>`).join('');
+      document.getElementById('qualities').innerHTML = qualities.map(q => `<span class="tag">${q}</span>`).join('');
+      document.getElementById('job').textContent = job.charAt(0).toUpperCase() + job.slice(1) + '.';
+      document.getElementById('interests').innerHTML = interests.map(i => `<span class="tag">${i}</span>`).join('');
+      document.getElementById('facts').innerHTML = facts.map(f => `<li>${f}</li>`).join('');
+
+      // Текст для копирования
+      lastCharacterText = [
+        `${name} ${surname}, ${age} лет (${gender === 'male' ? 'мужчина' : 'женщина'})`,
+        ``,
+        `Внешность: рост ${height} см, вес ${weight} кг, ${body} телосложение, ${eyes} глаза, ${hair} волосы.`,
+        `Одежда: ${clothing}.`,
+        ``,
+        `Черты характера: ${traits.join(', ')}.`,
+        `Личные качества: ${qualities.join(', ')}.`,
+        `Опыт работы: ${job}.`,
+        `Интересы: ${interests.join(', ')}.`,
+        ``,
+        `Интересные факты:`,
+        ...facts.map(f => `• ${f}`)
+      ].join('\n');
+
+      document.getElementById('result').classList.add('show');
+      document.getElementById('copied').classList.remove('show');
+    }
+
+    function copyCharacter() {
+      if (!lastCharacterText) return;
+      navigator.clipboard.writeText(lastCharacterText).then(() => {
+        const el = document.getElementById('copied');
+        el.classList.add('show');
+        setTimeout(() => el.classList.remove('show'), 2000);
+      });
+    }
+
+    // Сразу один персонаж при загрузке
+    generate();
+  </script>
+</body>
+</html>
