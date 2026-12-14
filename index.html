@@ -364,13 +364,40 @@
 
       // Физические параметры
       const hRange = data.height[gender];
-      const wRange = data.weight[gender];
       const height = randInt(hRange[0], hRange[1]);
-      const weight = randInt(wRange[0], wRange[1]);
+      const body = rand(data.body[gender]);
+
+      // Вес зависит от роста и типа телосложения, чтобы не было явных противоречий
+      let weightMin, weightMax;
+      const isLight = /худощ|субтил|сухощ|строй|хрупк|изящн|подтянут|узк/.test(body);
+      const isHeavy = /плотн|коренаст|массив|пышн|полн|больш|мягк|округл/.test(body);
+      const isMuscular = /атлетич|мускул|крепк|спортив/.test(body);
+
+      // Базовый вес по росту (примерно)
+      const base = Math.round((height - 100) * (gender === 'male' ? 0.95 : 0.85));
+      if (isLight) {
+        weightMin = base - 12;
+        weightMax = base - 2;
+      } else if (isHeavy) {
+        weightMin = base + 5;
+        weightMax = base + 22;
+      } else if (isMuscular) {
+        weightMin = base - 2;
+        weightMax = base + 12;
+      } else {
+        weightMin = base - 6;
+        weightMax = base + 8;
+      }
+      // Ограничиваем разумными пределами
+      const absMin = gender === 'male' ? 55 : 42;
+      const absMax = gender === 'male' ? 115 : 95;
+      weightMin = Math.max(absMin, weightMin);
+      weightMax = Math.min(absMax, Math.max(weightMin + 3, weightMax));
+      const weight = randInt(weightMin, weightMax);
+
       const eyes = rand(data.eyes);
       const hairColor = rand(data.hairColor);
       const hairStyle = rand(data.hairStyle[gender]);
-      const body = rand(data.body[gender]);
 
       const clothing = rand(data.clothing[gender]);
 
@@ -398,7 +425,7 @@
 
       document.getElementById('appearance').textContent =
         `Рост ${height} см, вес ${weight} кг. ${body.charAt(0).toUpperCase() + body.slice(1)} телосложение. ` +
-        `${eyes.charAt(0).toUpperCase() + eyes.slice(1)} глаза. Волосы: ${hairColor}, ${hairStyle}.`;
+        `${eyes.charAt(0).toUpperCase() + eyes.slice(1)} глаза. Цвет волос: ${hairColor}. Причёска: ${hairStyle}.`;
 
       document.getElementById('clothing').textContent = clothing.charAt(0).toUpperCase() + clothing.slice(1) + '.';
 
@@ -412,7 +439,7 @@
       lastCharacterText = [
         `${firstName} ${lastName}, ${age} лет (${genderLabel}, ${natLabel})`,
         ``,
-        `Внешность: рост ${height} см, вес ${weight} кг, ${body} телосложение, ${eyes} глаза, волосы ${hairColor}, ${hairStyle}.`,
+        `Внешность: рост ${height} см, вес ${weight} кг, ${body} телосложение, ${eyes} глаза. Цвет волос: ${hairColor}. Причёска: ${hairStyle}.`,
         `Одежда: ${clothing}.`,
         ``,
         `Черты характера: ${traits.join(', ')}.`,
