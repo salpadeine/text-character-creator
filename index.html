@@ -976,41 +976,62 @@
       if (!lastChar) return "";
       const c = lastChar;
       if (lang === "en") {
-        const g = EN.gender[c.gender];
-        const n = EN.nat[c.natKey][c.gender];
         const name = (c.natKey === "russian" || c.natKey === "ukrainian")
           ? translit(c.firstName) + " " + translit(c.lastName)
           : c.firstName + " " + c.lastName;
-        return [
-          `${name}, ${c.age} years old (${g}, ${n})`,
-          ``,
-          `Appearance: height ${c.height} cm, weight ${c.weight} kg, ${t(EN.body, c.body)} build, ${t(EN.eyes, c.eyes)} eyes. Hair color: ${t(EN.hairColor, c.hairColor)}. Hairstyle: ${t(EN.hairStyle, c.hairStyle)}.`,
-          `Clothing: ${t(EN.clothing, c.clothing)}.`,
-          ``,
-          `Personality traits: ${c.traits.map(x => t(EN.traits, x)).join(", ")}.`,
-          `Personal qualities: ${c.qualities.map(x => t(EN.qualities, x)).join(", ")}.`,
+        const traits = [
+          ...c.traits.map(x => t(EN.traits, x)),
+          ...c.qualities.map(x => t(EN.qualities, x))
+        ];
+        const appearance = [
+          ` ${c.height} cm tall`,
+          `${c.weight} kg`,
+          `${t(EN.body, c.body)} build`,
+          `${t(EN.eyes, c.eyes)} eyes`,
+          `${t(EN.hairColor, c.hairColor)} hair`,
+          t(EN.hairStyle, c.hairStyle),
+          t(EN.clothing, c.clothing)
+        ].join(", ");
+        const description = [
           `Occupation: ${t(EN.jobs, c.job)}.`,
           `Interests: ${c.interests.map(x => t(EN.interests, x)).join(", ")}.`,
-          ``,
-          `Interesting facts:`,
-          ...c.facts.map(f => `• ${t(EN.facts, f)}`)
-        ].join("\n");
+          `Interesting facts: ${c.facts.map(x => t(EN.facts, x)).join("; ')}.`
+        ].join("\\n");
+        return [
+          `Name: ${name}`,
+          `Relationship: `,
+          `Status: Active`,
+          `Traits: ${traits.join(", ")}`,
+          `Appearance: ${appearance}`,
+          `Description: ${description}`,
+          `Portrait: `
+        ].join("\\n");
       }
-      // Russian
-      return [
-        `${c.firstName} ${c.lastName}, ${c.age} лет (${c.genderLabel}, ${c.natLabel})`,
-        ``,
-        `Внешность: рост ${c.height} см, вес ${c.weight} кг, ${c.body} телосложение, ${c.eyes} глаза. Цвет волос: ${c.hairColor}. Причёска: ${c.hairStyle}.`,
-        `Одежда: ${c.clothing}.`,
-        ``,
-        `Черты характера: ${c.traits.join(", ")}.`,
-        `Личные качества: ${c.qualities.join(", ")}.`,
-        `Опыт работы: ${c.job}.`,
+
+      const traits = [...c.traits, ...c.qualities];
+      const appearance = [
+        `рост ${c.height} см`,
+        `вес ${c.weight} кг`,
+        `${c.body} телосложение`,
+        `${c.eyes} глаза`,
+        `${c.hairColor} волосы`,
+        c.hairStyle,
+        c.clothing
+      ].join(", ");
+      const description = [
+        `Профессия: ${c.job}.`,
         `Интересы: ${c.interests.join(", ")}.`,
-        ``,
-        `Интересные факты:`,
-        ...c.facts.map(f => `• ${f}`)
-      ].join("\n");
+        `Интересные факты: ${c.facts.join("; ")}.`
+      ].join("\\n");
+      return [
+        `Имя: ${c.firstName} ${c.lastName}`,
+        `Отношение: `,
+        `Статус: Активен`,
+        `Черты: ${traits.join(", ")}`,
+        `Внешность: ${appearance}`,
+        `Описание: ${description}`,
+        `Портрет: `
+      ].join("\\n");
     }
 
     function copyCharacter(lang = "ru") {
