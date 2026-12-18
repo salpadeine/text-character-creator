@@ -995,8 +995,8 @@
         const description = [
           `Occupation: ${t(EN.jobs, c.job)}.`,
           `Interests: ${c.interests.map(x => t(EN.interests, x)).join(", ")}.`,
-          `Interesting facts: ${c.facts.map(x => t(EN.facts, x)).join("; ')}.`
-        ].join("\\n");
+          `Interesting facts: ${c.facts.map(x => t(EN.facts, x)).join("; ")}.`
+        ].join("\n");
         return [
           `Name: ${name}`,
           `Relationship: `,
@@ -1005,7 +1005,7 @@
           `Appearance: ${appearance}`,
           `Description: ${description}`,
           `Portrait: `
-        ].join("\\n");
+        ].join("\n");
       }
 
       const traits = [...c.traits, ...c.qualities];
@@ -1022,7 +1022,7 @@
         `Профессия: ${c.job}.`,
         `Интересы: ${c.interests.join(", ")}.`,
         `Интересные факты: ${c.facts.join("; ")}.`
-      ].join("\\n");
+      ].join("\n");
       return [
         `Имя: ${c.firstName} ${c.lastName}`,
         `Отношение: `,
@@ -1031,7 +1031,7 @@
         `Внешность: ${appearance}`,
         `Описание: ${description}`,
         `Портрет: `
-      ].join("\\n");
+      ].join("\n");
     }
 
     function copyCharacter(lang = "ru") {
