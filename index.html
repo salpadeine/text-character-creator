@@ -1951,6 +1951,33 @@
     const IMAGE_WORKER_URL = "https://character-image-api.salpadeine.workers.dev";
     let lastPortraitPrompt = "";
 
+    // Перевод составных комплектов одежды из пресетов.
+    function translatePresetClothing(value) {
+      const parts = {
+        "удлинённый жакет":"longline blazer","короткий кожаный бомбер":"short leather bomber jacket","светлый тренч":"light trench coat","объёмный кардиган":"oversized cardigan",
+        "яркий varsity-бомбер":"bright varsity bomber jacket","техническая ветровка":"technical windbreaker","джинсовая куртка":"denim jacket","жилет streetwear":"streetwear vest",
+        "двубортный пиджак":"double-breasted blazer","шерстяное пальто":"wool coat","замшевый бомбер":"suede bomber jacket","классический жилет":"classic waistcoat",
+        "вязаный кардиган":"knitted cardigan","твидавый пиджак":"tweed blazer","куртка-рубашка":"shirt jacket","жилет крупной вязки":"chunky-knit vest",
+        "бархатный жакет":"velvet blazer","длинный кожаный плащ":"long leather coat","винтажный тренч":"vintage trench coat","асимметричный жилет":"asymmetric vest",
+        "полевой жилет":"utility vest","практичная парка":"practical parka","шерстяной overshirt":"wool overshirt","короткий тренч":"short trench coat",
+        "чёрная водолазка":"black turtleneck","белая рубашка":"white shirt","графитовая футболка":"charcoal t-shirt","тонкий джемпер":"fine-knit jumper","минималистичная майка":"minimalist tank top",
+        "лаконичный топ":"minimalist top","шёлковая блузка":"silk blouse","тонкая водолазка":"fine-knit turtleneck","базовая майка":"basic tank top","трикотажный джемпер":"knit jumper",
+        "футболка с графикой":"graphic t-shirt","объёмное худи":"oversized hoodie","ретро-джерси":"retro sports jersey","яркий лонгслив":"bright long-sleeve top","свободная майка":"loose tank top","укороченный топ":"cropped top","футболка oversize":"oversized t-shirt","спортивный топ":"sports top",
+        "трикотажное поло":"knit polo shirt","светлый джемпер":"light jumper","чёрная рубашка":"black shirt","белая рубашка":"white shirt","шерстяные чиносы":"wool chinos",
+        "рубашка в клетку":"plaid shirt","мягкий джемпер":"soft jumper","поло из хлопка":"cotton polo shirt","однотонная футболка":"plain t-shirt","рубашка из шамбре":"chambray shirt",
+        "драпированный лонгслив":"draped long-sleeve top","рубашка с принтом":"printed shirt","бархатный топ":"velvet top","шёлковая блузка":"silk blouse","драпированный топ":"draped top","топ с выразительным воротом":"statement-collar top",
+        "плотная футболка":"heavyweight t-shirt","тёмная водолазка":"dark turtleneck","фланелевая рубашка":"flannel shirt","базовый лонгслив":"basic long-sleeve top",
+        "широкие костюмные брюки":"wide tailored trousers","прямые джинсы":"straight-leg jeans","брюки-палаццо":"palazzo trousers","широкие брюки":"wide-leg trousers","юбка миди":"midi skirt",
+        "широкие карго":"wide cargo pants","джинсы baggy":"baggy jeans","спортивные брюки":"track pants","брюки со стрелками":"pleated tailored trousers","тёмный деним":"dark denim",
+        "вельветовые брюки":"corduroy trousers","хлопковые чиносы":"cotton chinos","кожаные брюки":"leather trousers","карго":"cargo trousers"
+      };
+      const direct = t(EN.clothing, value);
+      if (direct !== value) return direct;
+      const match = value.match(/^(.+?) поверх (.+?) и (.+)$/);
+      if (match) return `${parts[match[1]] || match[1]}, layered over ${parts[match[2]] || match[2]}, with ${parts[match[3]] || match[3]}`;
+      return value;
+    }
+
     function buildPortraitPrompt() {
       const c = lastChar;
       const gender = c.gender === "male" ? "man" : "woman";
@@ -1959,7 +1986,7 @@
       const eyes = t(EN.eyes, c.eyes);
       const hairColor = t(EN.hairColor, c.hairColor);
       const hairStyle = t(EN.hairStyle, c.hairStyle);
-      const clothing = t(EN.clothing, c.clothing);
+      const clothing = translatePresetClothing(c.clothing);
       const pose = document.getElementById("portraitPose").value;
       const background = document.getElementById("portraitBackground").value;
 
