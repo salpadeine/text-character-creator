@@ -572,6 +572,7 @@
       const facts = pick(data.facts, randInt(2, 4));
 
       // Отображение
+      const relationship = generateRelationship(age, gender, natKey);
       const genderLabel = gender === 'male' ? 'мужчина' : 'женщина';
       const natLabel = nat.label[gender];
 
@@ -592,7 +593,6 @@
       document.getElementById('facts').innerHTML = facts.map(f => `<li>${f}</li>`).join('');
 
       // Сохраняем данные персонажа для копирования на двух языках
-      const relationship = generateRelationship(age, gender, natKey);
       lastChar = {
         firstName, lastName, age, gender, genderLabel, natLabel, natKey,
         height, weight, body, eyes, hairColor, hairStyle, clothing,
