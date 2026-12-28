@@ -634,7 +634,8 @@
       }
 
       // Интересы (2–4)
-      const interestPool = profile ? [...new Set([...profile.interests, ...data.interests])] : data.interests;\n      const interests = pick(interestPool, randInt(2, 4));
+      const interestPool = profile ? [...new Set([...profile.interests, ...data.interests])] : data.interests;
+      const interests = pick(interestPool, randInt(2, 4));
       const facts = pick(data.facts, randInt(2, 4));
 
       // Отображение
