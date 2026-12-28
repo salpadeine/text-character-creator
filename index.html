@@ -365,6 +365,63 @@
 
     let lastChar = null;
 
+    function generateRelationship(age, gender) {
+      // Для несовершеннолетних — только статус отношений, без брака.
+      let singleChance, marriedChance;
+      if (age < 18) {
+        singleChance = 0.65;
+        marriedChance = 0;
+      } else if (age <= 24) {
+        singleChance = 0.42;
+        marriedChance = 0.08;
+      } else if (age <= 34) {
+        singleChance = 0.25;
+        marriedChance = 0.35;
+      } else if (age <= 49) {
+        singleChance = 0.20;
+        marriedChance = 0.55;
+      } else {
+        singleChance = 0.25;
+        marriedChance = 0.55;
+      }
+
+      const roll = Math.random();
+      if (roll < singleChance) {
+        return { ru: gender === "male" ? "не женат, сейчас без отношений" : "не замужем, сейчас без отношений",
+          en: "single, not currently dating" };
+      }
+
+      const duration = (maxMonths) => {
+        const months = randInt(1, Math.max(1, maxMonths));
+        const years = Math.floor(months / 12);
+        const rest = months % 12;
+        return { months, ru: years ? `${years} ${years === 1 ? "год" : years < 5 ? "года" : "лет"}${rest ? ` ${rest} мес.` : ""}` : `${rest} мес.`,
+          en: years ? `${years} year${years === 1 ? "" : "s"}${rest ? ` ${rest} months` : ""}` : `${rest} months` };
+      };
+
+      if (age >= 18 && roll < singleChance + marriedChance) {
+        const maxMarriageMonths = Math.max(1, (age - 18) * 12 + 1);
+        const time = duration(maxMarriageMonths);
+        return {
+          ru: `${gender === "male" ? "женат" : "замужем"}, в браке ${time.ru}`,
+          en: `married, ${time.en} married`
+        };
+      }
+
+      // Ориентация не выводится из национальности: все варианты доступны
+      // персонажам любой национальности с одинаковой небольшой вероятностью.
+      const sameGender = Math.random() < 0.08;
+      const partnerGender = sameGender ? gender : (gender === "male" ? "female" : "male");
+      const partnerRu = partnerGender === "female" ? (gender === "male" ? "девушкой" : "женщиной") : (gender === "female" ? "парнем" : "мужчиной");
+      const partnerEn = partnerGender === "female" ? "a woman" : "a man";
+      const maxDuration = age < 18 ? Math.min(18, Math.max(1, (age - 13) * 12)) : Math.min(120, Math.max(2, (age - 15) * 12));
+      const time = duration(maxDuration);
+      return {
+        ru: `в отношениях с ${partnerRu}, вместе ${time.ru}`,
+        en: `in a relationship with ${partnerEn}, together for ${time.en}`
+      };
+    }
+
     function fullRandom() {
       document.getElementById('randGender').checked = true;
       document.getElementById('randNationality').checked = true;
@@ -506,10 +563,11 @@
       document.getElementById('facts').innerHTML = facts.map(f => `<li>${f}</li>`).join('');
 
       // Сохраняем данные персонажа для копирования на двух языках
+      const relationship = generateRelationship(age, gender);
       lastChar = {
         firstName, lastName, age, gender, genderLabel, natLabel, natKey,
         height, weight, body, eyes, hairColor, hairStyle, clothing,
-        traits, qualities, job, interests, facts
+        traits, qualities, job, interests, facts, relationship
       };
       lastPortraitPrompt = "";
 
@@ -979,59 +1037,38 @@
         const name = (c.natKey === "russian" || c.natKey === "ukrainian")
           ? translit(c.firstName) + " " + translit(c.lastName)
           : c.firstName + " " + c.lastName;
-        const traits = [
-          ...c.traits.map(x => t(EN.traits, x)),
-          ...c.qualities.map(x => t(EN.qualities, x))
-        ];
+        const traits = [...c.traits.map(x => t(EN.traits, x)), ...c.qualities.map(x => t(EN.qualities, x))];
         const appearance = [
-          `${c.height} cm tall`,
-          `${c.weight} kg`,
-          `${t(EN.body, c.body)} build`,
-          `${t(EN.eyes, c.eyes)} eyes`,
-          `${t(EN.hairColor, c.hairColor)} hair`,
-          t(EN.hairStyle, c.hairStyle),
-          t(EN.clothing, c.clothing)
+          `${c.height} cm tall`, `${c.weight} kg`, `${t(EN.body, c.body)} build`,
+          `${t(EN.eyes, c.eyes)} eyes`, `${t(EN.hairColor, c.hairColor)} hair`,
+          t(EN.hairStyle, c.hairStyle), t(EN.clothing, c.clothing)
         ].join(", ");
-        const description = [
-          `Occupation: ${t(EN.jobs, c.job)}.`,
-          `Interests: ${c.interests.map(x => t(EN.interests, x)).join(", ")}.`,
-          `Interesting facts: ${c.facts.map(x => t(EN.facts, x)).join("; ")}.`
-        ].join("\n");
+        const facts = c.facts.map(x => t(EN.facts, x)).join("; ");
         return [
           `Name: ${name}`,
-          `Relationship: `,
-          `Status: Active`,
           `Traits: ${traits.join(", ")}`,
           `Appearance: ${appearance}`,
-          `Description: ${description}`,
-          `Portrait: `
-        ].join("\n");
+          `Occupation: ${t(EN.jobs, c.job)}.`,
+          `Interests: ${c.interests.map(x => t(EN.interests, x)).join(", ")}.`,
+          `Interesting facts: ${facts}.`,
+          `Relationship status: ${c.relationship.en}.`
+        ].join(" | ");
       }
 
       const traits = [...c.traits, ...c.qualities];
       const appearance = [
-        `рост ${c.height} см`,
-        `вес ${c.weight} кг`,
-        `${c.body} телосложение`,
-        `${c.eyes} глаза`,
-        `${c.hairColor} волосы`,
-        c.hairStyle,
-        c.clothing
+        `рост ${c.height} см`, `вес ${c.weight} кг`, `${c.body} телосложение`,
+        `${c.eyes} глаза`, `${c.hairColor} волосы`, c.hairStyle, c.clothing
       ].join(", ");
-      const description = [
-        `Профессия: ${c.job}.`,
-        `Интересы: ${c.interests.join(", ")}.`,
-        `Интересные факты: ${c.facts.join("; ")}.`
-      ].join("\n");
       return [
         `Имя: ${c.firstName} ${c.lastName}`,
-        `Отношение: `,
-        `Статус: Активен`,
         `Черты: ${traits.join(", ")}`,
         `Внешность: ${appearance}`,
-        `Описание: ${description}`,
-        `Портрет: `
-      ].join("\n");
+        `Профессия: ${c.job}.`,
+        `Интересы: ${c.interests.join(", ")}.`,
+        `Интересные факты: ${c.facts.join("; ")}.`,
+        `Семейное положение: ${c.relationship.ru}.`
+      ].join(" | ");
     }
 
     function copyCharacter(lang = "ru") {
