@@ -199,7 +199,7 @@
         <div class="field">
           <label for="preset">Пресет персонажа</label>
           <select id="preset">
-            <option value="random">Случайный (как сейчас)</option>
+            <option value="random">Случайный</option>
             <option value="model">Модель</option>
             <option value="influencer">Инфлюенсер</option>
             <option value="businessman">Бизнесмен</option>
@@ -519,49 +519,6 @@
       const firstName = rand(namePool.names);
       const lastName = rand(namePool.surnames);
 
-      // Физические параметры (рост чуть скорректирован по национальности)
-      let hMin = data.height[gender][0];
-      let hMax = data.height[gender][1];
-      if (natKey === "japanese") {
-        // Японцы в среднем ниже
-        hMin = gender === "male" ? 160 : 148;
-        hMax = gender === "male" ? 185 : 172;
-      } else if (natKey === "american") {
-        // Американцы чуть выше среднего
-        hMin = gender === "male" ? 168 : 155;
-        hMax = gender === "male" ? 200 : 185;
-      }
-      const height = randInt(hMin, hMax);
-      const body = profile ? rand(profile.bodies[gender]) : rand(data.body[gender]);
-
-      // Вес зависит от роста и типа телосложения, чтобы не было явных противоречий
-      let weightMin, weightMax;
-      const isLight = /худощ|субтил|сухощ|строй|хрупк|изящн|подтянут|узк/.test(body);
-      const isHeavy = /плотн|коренаст|массив|пышн|полн|больш|мягк|округл/.test(body);
-      const isMuscular = /атлетич|мускул|крепк|спортив/.test(body);
-
-      // Базовый вес по росту (примерно)
-      const base = Math.round((height - 100) * (gender === 'male' ? 0.95 : 0.85));
-      if (isLight) {
-        weightMin = base - 12;
-        weightMax = base - 2;
-      } else if (isHeavy) {
-        weightMin = base + 5;
-        weightMax = base + 22;
-      } else if (isMuscular) {
-        weightMin = base - 2;
-        weightMax = base + 12;
-      } else {
-        weightMin = base - 6;
-        weightMax = base + 8;
-      }
-      // Ограничиваем разумными пределами
-      const absMin = gender === 'male' ? 55 : 42;
-      const absMax = gender === 'male' ? 115 : 95;
-      weightMin = Math.max(absMin, weightMin);
-      weightMax = Math.min(absMax, Math.max(weightMin + 3, weightMax));
-      const weight = randInt(weightMin, weightMax);
-
       const preset = document.getElementById('preset').value;
       const presetData = {
         model: {
@@ -608,6 +565,49 @@
         }
       };
       const profile = presetData[preset];
+      // Физические параметры (рост чуть скорректирован по национальности)
+      let hMin = data.height[gender][0];
+      let hMax = data.height[gender][1];
+      if (natKey === "japanese") {
+        // Японцы в среднем ниже
+        hMin = gender === "male" ? 160 : 148;
+        hMax = gender === "male" ? 185 : 172;
+      } else if (natKey === "american") {
+        // Американцы чуть выше среднего
+        hMin = gender === "male" ? 168 : 155;
+        hMax = gender === "male" ? 200 : 185;
+      }
+      const height = randInt(hMin, hMax);
+      const body = profile ? rand(profile.bodies[gender]) : rand(data.body[gender]);
+
+      // Вес зависит от роста и типа телосложения, чтобы не было явных противоречий
+      let weightMin, weightMax;
+      const isLight = /худощ|субтил|сухощ|строй|хрупк|изящн|подтянут|узк/.test(body);
+      const isHeavy = /плотн|коренаст|массив|пышн|полн|больш|мягк|округл/.test(body);
+      const isMuscular = /атлетич|мускул|крепк|спортив/.test(body);
+
+      // Базовый вес по росту (примерно)
+      const base = Math.round((height - 100) * (gender === 'male' ? 0.95 : 0.85));
+      if (isLight) {
+        weightMin = base - 12;
+        weightMax = base - 2;
+      } else if (isHeavy) {
+        weightMin = base + 5;
+        weightMax = base + 22;
+      } else if (isMuscular) {
+        weightMin = base - 2;
+        weightMax = base + 12;
+      } else {
+        weightMin = base - 6;
+        weightMax = base + 8;
+      }
+      // Ограничиваем разумными пределами
+      const absMin = gender === 'male' ? 55 : 42;
+      const absMax = gender === 'male' ? 115 : 95;
+      weightMin = Math.max(absMin, weightMin);
+      weightMax = Math.min(absMax, Math.max(weightMin + 3, weightMax));
+      const weight = randInt(weightMin, weightMax);
+
       // Внешность зависит от национальности (японцы почти не бывают блондинами с голубыми глазами и т.д.)
       const look = data.appearance[natKey] || data.appearance.russian;
       const eyes = rand(look.eyes);
@@ -625,7 +625,13 @@
 
       // Работа с учётом рода
       const jobPair = rand(data.jobs);
-      const job = gender === 'male' ? jobPair[0] : jobPair[1];
+      const profileJob = profile ? rand(profile.jobs) : null;
+      let job = profileJob || (gender === 'male' ? jobPair[0] : jobPair[1]);
+      if (profile && gender === 'female') {
+        if (preset === 'actor') job = 'актриса';
+        else if (preset === 'teacher') job = job === 'учитель' ? 'учительница' : job;
+        else if (preset === 'journalist') job = job === 'журналист' ? 'журналистка' : job;
+      }
 
       // Интересы (2–4)
       const interestPool = profile ? [...new Set([...profile.interests, ...data.interests])] : data.interests;\n      const interests = pick(interestPool, randInt(2, 4));
