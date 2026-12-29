@@ -1891,7 +1891,7 @@ clothes: {
       ].join(", ");
       return [
         `Имя: ${c.firstName} ${c.lastName}`,
-        `Возраст: ${c.age} лет`,
+        `Возраст: ${c.age} ${(c.age % 100 >= 11 && c.age % 100 <= 14) ? "лет" : (c.age % 10 === 1 ? "год" : (c.age % 10 >= 2 && c.age % 10 <= 4 ? "года" : "лет"))}`,
         `Внешность: ${appearance}`,
         `Семейное положение: ${c.relationship.ru}.`,
         `Черты: ${traits.join(", ")}`,
