@@ -385,8 +385,8 @@
     let lastChar = null;
 
     function generateRelationship(age, gender, natKey) {
-      // Вероятности ниже — игровые настройки разнообразия персонажей,
-      // а не оценка реальной распространённости ориентаций.
+      // Вероятности семейного статуса и детей — игровые настройки генератора,
+      // а не демографическая статистика.
       let singleChance, marriedChance;
       if (age < 18) {
         singleChance = 0.65;
@@ -405,14 +405,6 @@
         marriedChance = 0.55;
       }
 
-      const roll = Math.random();
-      if (roll < singleChance) {
-        return {
-          ru: gender === "male" ? "не женат, сейчас без отношений" : "не замужем, сейчас без отношений",
-          en: "single, not currently dating"
-        };
-      }
-
       const duration = (maxMonths) => {
         const months = randInt(1, Math.max(1, maxMonths));
         const years = Math.floor(months / 12);
@@ -426,22 +418,71 @@
         return { months, ru, en };
       };
 
+      const addChildren = (status, statusType) => {
+        if (age < 18) return status;
+
+        // Базовая вероятность родительства растёт с возрастом.
+        let parentChance;
+        if (age <= 24) parentChance = 0.04;
+        else if (age <= 29) parentChance = 0.15;
+        else if (age <= 34) parentChance = 0.29;
+        else if (age <= 39) parentChance = 0.40;
+        else if (age <= 44) parentChance = 0.48;
+        else if (age <= 49) parentChance = 0.53;
+        else if (age <= 59) parentChance = 0.55;
+        else parentChance = 0.50;
+
+        // В браке дети встречаются чаще; текущие отношения дают умеренный бонус.
+        const relationshipFactor = statusType === "married" ? 1.30
+          : statusType === "dating" ? 0.90 : 0.55;
+        const chance = Math.min(0.75, parentChance * relationshipFactor);
+        if (Math.random() >= chance) return status;
+
+        let count = 1;
+        const countRoll = Math.random();
+        if (age >= 30 && countRoll > 0.64) count = 2;
+        if (age >= 38 && countRoll > 0.93) count = 3;
+        if (age >= 45 && countRoll > 0.985) count = 4;
+
+        const sexes = Array.from({ length: count }, () =>
+          Math.random() < 0.5 ? "male" : "female"
+        );
+        const sons = sexes.filter(x => x === "male").length;
+        const daughters = count - sons;
+
+        const ruParts = [];
+        if (sons) ruParts.push(sons === 1 ? "сын" : sons === 2 ? "два сына" : sons === 3 ? "три сына" : "четыре сына");
+        if (daughters) ruParts.push(daughters === 1 ? "дочь" : daughters === 2 ? "две дочери" : daughters === 3 ? "три дочери" : "четыре дочери");
+        const enParts = [];
+        if (sons) enParts.push(`${sons} son${sons === 1 ? "" : "s"}`);
+        if (daughters) enParts.push(`${daughters} daughter${daughters === 1 ? "" : "s"}`);
+
+        return {
+          ru: `${status.ru}, дети: ${ruParts.join(" и ")}`,
+          en: `${status.en}, children: ${enParts.join(" and ")}`
+        };
+      };
+
+      const roll = Math.random();
+      if (roll < singleChance) {
+        return addChildren({
+          ru: gender === "male" ? "не женат, сейчас без отношений" : "не замужем, сейчас без отношений",
+          en: "single, not currently dating"
+        }, "single");
+      }
+
       if (age >= 18 && roll < singleChance + marriedChance) {
         const time = duration(Math.max(1, (age - 18) * 12 + 1));
-        return {
+        return addChildren({
           ru: `${gender === "male" ? "женат" : "замужем"}, в браке ${time.ru}`,
           en: `married for ${time.en}`
-        };
+        }, "married");
       }
 
       // Условная вероятность однополых отношений в игровом генераторе.
-      // Она отражает разную социальную открытость контекста, а не "национальную ориентацию".
       const baseByNationality = {
-        russian: 0.012,
-        ukrainian: 0.020,
-        japanese: 0.025,
-        american: 0.070,
-        french: 0.075
+        russian: 0.012, ukrainian: 0.020, japanese: 0.025,
+        american: 0.070, french: 0.075
       };
       const ageFactor = age < 25 ? 1.45 : age < 35 ? 1.15 : age < 50 ? 0.8 : 0.55;
       const genderFactor = gender === "female" ? 1.25 : 0.85;
@@ -458,10 +499,10 @@
         ? Math.min(18, Math.max(1, (age - 13) * 12))
         : Math.min(120, Math.max(2, (age - 15) * 12));
       const time = duration(maxDuration);
-      return {
+      return addChildren({
         ru: `в отношениях с ${partnerRu}, вместе ${time.ru}`,
         en: `in a relationship with ${partnerEn}, together for ${time.en}`
-      };
+      }, "dating");
     }
 
     function fullRandom() {
@@ -1834,11 +1875,11 @@ clothes: {
         const facts = c.facts.map(x => t(EN.facts, x)).join("; ");
         return [
           `Name: ${name}`,
-          `Traits: ${traits.join(", ")}`,
+          `Age: ${c.age}`,
           `Appearance: ${appearance}`,
           `Relationship status: ${c.relationship.en}.`,
+          `Traits: ${traits.join(", ")}`,
           `Occupation: ${t(EN.jobs, c.job)}.`,
-          `Interests: ${c.interests.map(x => t(EN.interests, x)).join(", ")}.`,
           `Interesting facts: ${facts}.`,
         ].join(" | ");
       }
@@ -1850,11 +1891,11 @@ clothes: {
       ].join(", ");
       return [
         `Имя: ${c.firstName} ${c.lastName}`,
-        `Черты: ${traits.join(", ")}`,
+        `Возраст: ${c.age} лет`,
         `Внешность: ${appearance}`,
         `Семейное положение: ${c.relationship.ru}.`,
+        `Черты: ${traits.join(", ")}`,
         `Профессия: ${c.job}.`,
-        `Интересы: ${c.interests.join(", ")}.`,
         `Интересные факты: ${c.facts.join("; ")}.`,
       ].join(" | ");
     }
