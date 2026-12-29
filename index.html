@@ -1880,6 +1880,7 @@ clothes: {
           `Relationship status: ${c.relationship.en}.`,
           `Traits: ${traits.join(", ")}`,
           `Occupation: ${t(EN.jobs, c.job)}.`,
+          `Interests: ${c.interests.map(x => t(EN.interests, x)).join(", ")}.`,
           `Interesting facts: ${facts}.`,
         ].join(" | ");
       }
@@ -1896,6 +1897,7 @@ clothes: {
         `Семейное положение: ${c.relationship.ru}.`,
         `Черты: ${traits.join(", ")}`,
         `Профессия: ${c.job}.`,
+        `Интересы: ${c.interests.join(", ")}.`,
         `Интересные факты: ${c.facts.join("; ")}.`,
       ].join(" | ");
     }
